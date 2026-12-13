@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual Interativa</title>
+  <style>
+    :root {
+      --bg-light: #f6f8fa;
+      --bg-dark: #0b0f17;
+      --surface-light: #ffffff;
+      --surface-dark: #131a26;
+      --surface-alt-light: #eef2f7;
+      --surface-alt-dark: #1b2434;
+      --border-light: #d0d7de;
+      --border-dark: #283548;
+      --text-light: #1f2328;
+      --text-dark: #e6edf3;
+      --muted-light: #59636e;
+      --muted-dark: #8b98a9;
+
+      --accent-light: #0969da;
+      --accent-dark: #38bdf8;
+      --ok-light: #1a7f37;
+      --ok-dark: #34d399;
+      --warn-light: #9a6700;
+      --warn-dark: #fbbf24;
+      --danger-light: #cf222e;
+      --danger-dark: #f87171;
+      --purple-light: #8250df;
+      --purple-dark: #a78bfa;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --danger: var(--danger-light);
+      --purple: var(--purple-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --danger: var(--danger-dark);
+        --purple: var(--purple-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --purple: light-dark(var(--purple-light), var(--purple-dark));
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    nav a, button {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    nav a:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-head h2 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.2rem;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      padding: 0.75rem;
+    }
+
+    svg.arch-svg {
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+      display: block;
+    }
+
+    .flow-line {
+      fill: none;
+      stroke-width: 2.8;
+      stroke-dasharray: 8 6;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .flow-animated {
+        animation: dashMove 1.4s linear infinite;
+      }
+      .pulse-node {
+        animation: nodePulse 2.4s ease-in-out infinite;
+      }
+    }
+
+    .paused .flow-animated,
+    .paused .pulse-node {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+
+    @keyframes nodePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .status-banner {
+      margin-top: 0.9rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    canvas {
+      width: 100%;
+      max-height: 310px;
+      display: block;
+    }
+
+    .ttl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .ttl-step {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      background: var(--surface-alt);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ttl-step.active-step {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .adr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .adr-card {
+      text-align: left;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .adr-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    dialog {
+      max-width: 560px;
+      width: calc(100% - 2rem);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 1.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">MHC</div>
+      <div>
+        <h1>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual</h1>
+        <p>Madeira Hacker Club · Incus + Ansible + Go Orchestrator (Zero código antes da arquitetura)</p>
+      </div>
+    </div>
+    <nav aria-label="Navegação de seções">
+      <a href="#topologia">Topologia</a>
+      <a href="#hypervisors">Hypervisors</a>
+      <a href="#ciclo-ttl">Ciclo TTL</a>
+      <a href="#devsecops">DevSecOps</a>
+      <a href="#gitops-adr">GitOps &amp; ADRs</a>
+      <button id="toggleMotionBtn" type="button">Pausar Animações</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="kpi-grid" aria-label="Indicadores da arquitetura">
+      <div class="kpi">
+        <div class="label">Motor de Labs</div>
+        <div class="value">Incus (LXC + KVM)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Isolamento</div>
+        <div class="value">Project <code>mhc-labs</code></div>
+      </div>
+      <div class="kpi">
+        <div class="label">Cota por Membro</div>
+        <div class="value">2 Labs · TTL ≤ 24h</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Exposição Socket</div>
+        <div class="value" style="color: var(--ok);">0% (Proxy Go)</div>
+      </div>
+    </section>
+
+    <!-- 1. TOPOLOGIA DE REDE E FLUXO -->
+    <section id="topologia" class="card">
+      <div class="section-head">
+        <div>
+          <h2>1. Topologia de Rede, Isolamento e Fluxo de Requisições</h2>
+          <p>Selecione um cenário para visualizar o caminho do pacote e os controles de autodefesa digital.</p>
+        </div>
+        <div class="controls" role="group" aria-label="Cenários de fluxo">
+          <button type="button" class="scenario-btn active" data-scenario="provision">Provisionar Lab</button>
+          <button type="button" class="scenario-btn" data-scenario="reaper">TTL Reaper (5m)</button>
+          <button type="button" class="scenario-btn" data-scenario="attack">Bloqueio LAN Interna</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap" id="svgContainer">
+        <svg class="arch-svg" viewBox="0 0 1000 390" role="img" aria-label="Diagrama animado da arquitetura MHC-INFRA">
+          <defs>
+            <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrowOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+            </marker>
+            <marker id="arrowDanger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+            </marker>
+          </defs>
+
+          <!-- Host Container -->
+          <rect x="245" y="18" width="735" height="354" rx="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+          <text x="265" y="44" fill="var(--muted)" font-size="13" font-weight="700">HOST DEBIAN BARE-METAL (nodes_lab)</text>
+
+          <!-- Membro MHC -->
+          <rect x="20" y="130" width="175" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+          <text x="107" y="162" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Membro MHC</text>
+          <text x="107" y="184" text-anchor="middle" fill="var(--muted)" font-size="11.5">Tailscale Identity</text>
+          <text x="107" y="203" text-anchor="middle" fill="var(--accent)" font-size="11">Tailscale-User-Login</text>
+
+          <!-- mhc-orchestrator -->
+          <rect x="275" y="118" width="215" height="130" rx="12" fill="var(--surface-alt)" stroke="var(--purple)" stroke-width="2" />
+          <text x="382" y="146" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">mhc-orchestrator</text>
+          <text x="382" y="167" text-anchor="middle" fill="var(--muted)" font-size="11.5">127.0.0.1:8090 · user: mhc-orch</text>
+          <text x="382" y="189" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Valida Template &amp; Cota</text>
+          <text x="382" y="207" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Injeta TTL &amp; Profile</text>
+          <text x="382" y="226" text-anchor="middle" fill="var(--purple)" font-size="11">TTL Reaper (Goroutine 5m)</text>
+
+          <!-- Incus Daemon -->
+          <rect x="550" y="72" width="195" height="225" rx="12" fill="var(--surface-alt)" stroke="var(--ok)" stroke-width="2" />
+          <text x="647" y="98" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Incus Daemon</text>
+          <text x="647" y="116" text-anchor="middle" fill="var(--muted)" font-size="10.5">/var/lib/incus/unix.socket</text>
+
+          <!-- Project default -->
+          <rect x="568" y="132" width="160" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+          <text x="648" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: default</text>
+          <text x="648" y="174" text-anchor="middle" fill="var(--muted)" font-size="10.5">Infra fixa (Ansible only)</text>
+
+          <!-- Project mhc-labs -->
+          <rect x="568" y="204" width="160" height="76" rx="8" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8" class="pulse-node" />
+          <text x="648" y="227" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: mhc-labs</text>
+          <text x="648" y="245" text-anchor="middle" fill="var(--ok)" font-size="10.5">mhc-sandbox-restricted</text>
+          <text x="648" y="262" text-anchor="middle" fill="var(--muted)" font-size="10">privileged=false · 2CPU/2G</text>
+
+          <!-- Bridge & nftables -->
+          <rect x="790" y="75" width="168" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+          <text x="874" y="104" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">incusbr-labs</text>
+          <text x="874" y="124" text-anchor="middle" fill="var(--muted)" font-size="11">10.130.0.0/24 (NAT)</text>
+          <text x="874" y="145" text-anchor="middle" fill="var(--ok)" font-size="11">Internet Saída ✓</text>
+
+          <rect x="790" y="218" width="168" height="115" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="2" />
+          <text x="874" y="245" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="700">LAN Admin MHC</text>
+          <text x="874" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">192.168/16 · 10/8 · 172.16/12</text>
+          <text x="874" y="294" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="700">nftables: DROP ✕</text>
+
+          <!-- Fluxos -->
+          <path id="flowUserToOrch" class="flow-line flow-animated" d="M 195 182 L 272 182" stroke="var(--accent)" marker-end="url(#arrowAccent)" />
+          <path id="flowOrchToIncus" class="flow-line flow-animated" d="M 490 182 L 547 182" stroke="var(--ok)" marker-end="url(#arrowOk)" />
+          <path id="flowLabsToBridge" class="flow-line flow-animated" d="M 728 242 L 760 242 L 760 128 L 787 128" stroke="var(--accent)" marker-end="url(#arrowAccent)" />
+          <path id="flowBridgeToLan" class="flow-line" d="M 874 180 L 874 215" stroke="var(--danger)" marker-end="url(#arrowDanger)" />
+        </svg>
+      </div>
+
+      <div class="status-banner" id="scenarioBanner">
+        <span class="dot" style="background: var(--accent);"></span>
+        <span id="scenarioText"><strong>Fluxo Provisionar Lab:</strong> O membro autentica via Tailscale; o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.</span>
+      </div>
+    </section>
+
+    <!-- 2. COMPARATIVO HYPERVISORS + RADAR DEVSECOPS -->
+    <section id="hypervisors" class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>2. Comparativo Técnico de Hypervisors</h2>
+            <p>Pontuação arquitetural (0–100) para hardware reaproveitado / mini-PCs do MHC.</p>
+          </div>
+        </div>
+        <canvas id="hypervisorChart" width="520" height="290" aria-label="Gráfico comparativo Incus vs Proxmox vs ZSvirt"></canvas>
+      </div>
+
+      <div id="devsecops" class="card">
+        <div class="section-head">
+          <div>
+            <h2>3. Redução de Superfície de Ataque (DevSecOps)</h2>
+            <p>Impacto das camadas de proteção comparando acesso direto vs proxy <code>mhc-ctl</code>.</p>
+          </div>
+        </div>
+        <canvas id="securityChart" width="520" height="290" aria-label="Gráfico de redução de risco DevSecOps"></canvas>
+      </div>
+    </section>
+
+    <!-- 4. CICLO DE VIDA TTL -->
+    <section id="ciclo-ttl" class="card">
+      <div class="section-head">
+        <div>
+          <h2>4. Ciclo de Vida Efêmero e Simulador de Políticas</h2>
+          <p>Sem banco de dados externo na v1: o estado reside nos metadados <code>user.mhc.*</code> do Incus.</p>
+        </div>
+        <div class="controls">
+          <button type="button" id="simStepBtn">Avançar Estado TTL</button>
+        </div>
+      </div>
+
+      <div class="ttl-grid" id="ttlSteps">
+        <div class="ttl-step active-step">
+          <strong>1. Request</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Header <code>Tailscale-User-Login</code> + template permitido.</p>
+        </div>
+        <div class="ttl-step">
+          <strong>2. Policy Gate</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Cota &lt; 2 labs e TTL limitado entre 1h e 24h.</p>
+        </div>
+        <div class="ttl-step">
+          <strong>3. Running</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Instância isolada em <code>mhc-labs</code> + <code>incusbr-labs</code>.</p>
+        </div>
+        <div class="ttl-step">
+          <strong>4. Reaper (5m)</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Varre <code>user.mhc.expires_at</code> vencidos.</p>
+        </div>
+        <div class="ttl-step">
+          <strong>5. Destroyed</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);"><code>Stop(force)</code> + <code>Delete</code> liberando cota.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GITOPS & ADRs -->
+    <section id="gitops-adr" class="card">
+      <div class="section-head">
+        <div>
+          <h2>5. Separação GitOps &amp; ADRs Planejados (Issue #1)</h2>
+          <p>Clique em um ADR para inspecionar a decisão arquitetural antes da implementação.</p>
+        </div>
+      </div>
+
+      <div class="adr-grid">
+        <button type="button" class="adr-card" data-adr="1">
+          <span class="adr-tag">ADR-001 · Hypervisor</span>
+          <strong>Incus sobre Debian para Labs Efêmeros</strong>
+          <span style="font-size:0.83rem;color:var(--muted);">Unifica LXC + KVM com baixo overhead e SDK Go nativo.</span>
+        </button>
+        <button type="button" class="adr-card" data-adr="2">
+          <span class="adr-tag">ADR-002 · GitOps</span>
+          <strong>Separação Público (infra) vs Privado (infra-private)</strong>
+          <span style="font-size:0.83rem;color:var(--muted);">Código aberto sem vazamento de IPs, vaults ou chaves.</span>
+        </button>
+        <button type="button" class="adr-card" data-adr="3">
+          <span class="adr-tag">ADR-003 · Segurança</span>
+          <strong>Proxy Go mhc-ctl + Tailscale Identity</strong>
+          <span style="font-size:0.83rem;color:var(--muted);">Elimina exposição direta do socket root do Incus.</span>
+        </button>
+        <button type="button" class="adr-card" data-adr="4">
+          <span class="adr-tag">ADR-004 · Estado</span>
+          <strong>Metadados Incus + TTL Reaper na v1</strong>
+          <span style="font-size:0.83rem;color:var(--muted);">Zero dependência de PostgreSQL/SQLite externo.</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="adrDialog">
+    <h3 id="adrTitle" style="margin-top:0;"></h3>
+    <p id="adrBody" style="color:var(--muted);"></p>
+    <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+      <button type="button" id="closeAdrBtn">Fechar</button>
+    </div>
+  </dialog>
+
+  <script>
+    const motionBtn = document.getElementById('toggleMotionBtn');
+    const svgContainer = document.getElementById('svgContainer');
+    let paused = false;
+
+    motionBtn.addEventListener('click', () => {
+      paused = !paused;
+      svgContainer.classList.toggle('paused', paused);
+      motionBtn.textContent = paused ? 'Retomar Animações' : 'Pausar Animações';
+    });
+
+    const scenarios = {
+      provision: {
+        color: 'var(--accent)',
+        text: '<strong>Fluxo Provisionar Lab:</strong> O membro autentica via Tailscale; o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.'
+      },
+      reaper: {
+        color: 'var(--purple)',
+        text: '<strong>Fluxo TTL Reaper (5m):</strong> A goroutine interna consulta <code>user.mhc.expires_at</code> no projeto <code>mhc-labs</code> e executa <code>Stop + Delete</code> automaticamente em labs expirados.'
+      },
+      attack: {
+        color: 'var(--danger)',
+        text: '<strong>Bloqueio LAN Interna:</strong> Qualquer pacote originado em <code>incusbr-labs</code> (10.130.0.0/24) destinado às faixas RFC1918 do clube é descartado via <code>nftables</code>.'
+      }
+    };
+
+    const flowLan = document.getElementById('flowBridgeToLan');
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const s = scenarios[btn.dataset.scenario];
+        document.getElementById('scenarioText').innerHTML = s.text;
+        document.querySelector('#scenarioBanner .dot').style.background = s.color;
+        flowLan.classList.toggle('flow-animated', btn.dataset.scenario === 'attack');
+      });
+    });
+
+    // Gráfico 1: Hypervisors
+    function drawHypervisorChart() {
+      const canvas = document.getElementById('hypervisorChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = 520, h = 290;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const textCol = style.getPropertyValue('--text').trim() || '#e6edf3';
+      const mutedCol = style.getPropertyValue('--muted').trim() || '#8b98a9';
+      const gridCol = style.getPropertyValue('--border').trim() || '#283548';
+
+      const metrics = ['Baixo Overhead', 'LXC Nativo', 'API/SDK Go', 'Mini-PC Fit'];
+      const series = [
+        { name: 'Incus', color: '#38bdf8', vals: [95, 98, 96, 95] },
+        { name: 'Proxmox VE', color: '#a78bfa', vals: [74, 88, 60, 78] },
+        { name: 'ZSvirt', color: '#fbbf24', vals: [40, 20, 55, 35] }
+      ];
+
+      const padL = 44, padT = 36, padB = 42, chartW = w - padL - 20, chartH = h - padT - padB;
+
+      // Legend
+      let lx = padL;
+      ctx.font = '12px system-ui';
+      series.forEach(s => {
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, 10, 12, 12);
+        ctx.fillStyle = textCol;
+        ctx.fillText(s.name, lx + 18, 20);
+        lx += 105;
+      });
+
+      // Grid
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (chartH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - 20, y);
+        ctx.stroke();
+        ctx.fillStyle = mutedCol;
+        ctx.fillText(String(100 - i * 25), 10, y + 4);
+      }
+
+      const groupW = chartW / metrics.length;
+      const barW = 20;
+      metrics.forEach((m, gi) => {
+        const gx = padL + gi * groupW + 14;
+        series.forEach((s, si) => {
+          const val = s.vals[gi];
+          const bh = (val / 100) * chartH;
+          const bx = gx + si * (barW + 5);
+          const by = padT + chartH - bh;
+          ctx.fillStyle = s.color;
+          ctx.fillRect(bx, by, barW, bh);
+        });
+        ctx.fillStyle = textCol;
+        ctx.fillText(m, gx, h - 16);
+      });
+    }
+
+    // Gráfico 2: DevSecOps Risk Reduction
+    function drawSecurityChart() {
+      const canvas = document.getElementById('securityChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = 520, h = 290;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const textCol = style.getPropertyValue('--text').trim() || '#e6edf3';
+      const gridCol = style.getPropertyValue('--border').trim() || '#283548';
+
+      const rows = [
+        { label: 'Exposição Socket', before: 95, after: 5 },
+        { label: 'Mov. Lateral LAN', before: 85, after: 10 },
+        { label: 'Exaustão Recursos', before: 90, after: 15 },
+        { label: 'Vazamento Segredos', before: 80, after: 8 }
+      ];
+
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(140, 10, 12, 12);
+      ctx.fillStyle = textCol;
+      ctx.fillText('Sem Controles', 158, 20);
+
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(275, 10, 12, 12);
+      ctx.fillStyle = textCol;
+      ctx.fillText('Com mhc-ctl + nftables', 293, 20);
+
+      const startY = 48;
+      const rowH = 58;
+      const maxW = 330;
+
+      rows.forEach((r, idx) => {
+        const y = startY + idx * rowH;
+        ctx.fillStyle = textCol;
+        ctx.fillText(r.label, 10, y + 18);
+
+        ctx.strokeStyle = gridCol;
+        ctx.strokeRect(140, y, maxW, 14);
+        ctx.fillStyle = '#f87171';
+        ctx.fillRect(140, y, (r.before / 100) * maxW, 14);
+
+        ctx.strokeRect(140, y + 20, maxW, 14);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(140, y + 20, (r.after / 100) * maxW, 14);
+      });
+    }
+
+    drawHypervisorChart();
+    drawSecurityChart();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      drawHypervisorChart();
+      drawSecurityChart();
+    });
+
+    // Simulador TTL
+    let ttlIdx = 0;
+    const ttlCards = document.querySelectorAll('.ttl-step');
+    document.getElementById('simStepBtn').addEventListener('click', () => {
+      ttlCards[ttlIdx].classList.remove('active-step');
+      ttlIdx = (ttlIdx + 1) % ttlCards.length;
+      ttlCards[ttlIdx].classList.add('active-step');
+    });
+
+    // Dialog ADRs
+    const adrData = {
+      1: {
+        title: 'ADR-001: Incus sobre Debian para Laboratórios Efêmeros',
+        body: 'Incus unifica containers de sistema (LXC) e VMs (QEMU/KVM) sobre Debian com baixíssimo overhead em mini-PCs, além de oferecer API REST completa e SDK oficial em Go. Proxmox VE segue ótimo para nós gerais e ZSvirt fica restrito a oficinas específicas.'
+      },
+      2: {
+        title: 'ADR-002: Separação GitOps Público (infra) vs Privado (infra-private)',
+        body: 'O código do orquestrador, documentação e templates de playbooks ficam públicos em MadeiraHackerSpace/infra para colaboração aberta da comunidade, enquanto IPs reais, inventários de nós e Ansible Vaults ficam isolados em MadeiraHackerSpace/infra-private.'
+      },
+      3: {
+        title: 'ADR-003: Proxy de Segurança mhc-ctl + Identidade Tailscale',
+        body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando Tailscale-User-Login, restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.'
+      },
+      4: {
+        title: 'ADR-004: Metadados Incus + TTL Reaper na v1',
+        body: 'Em vez de manter um banco de dados externo na v1, proprietário (user.mhc.owner), template (user.mhc.template) e expiração (user.mhc.expires_at) são armazenados diretamente na configuração da instância Incus e varridos a cada 5 minutos.'
+      }
+    };
+
+    const dialog = document.getElementById('adrDialog');
+    document.querySelectorAll('.adr-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const d = adrData[card.dataset.adr];
+        document.getElementById('adrTitle').textContent = d.title;
+        document.getElementById('adrBody').textContent = d.body;
+        dialog.showModal();
+      });
+    });
+    document.getElementById('closeAdrBtn').addEventListener('click', () => dialog.close());
+  </script>
+</body>
+</html>
