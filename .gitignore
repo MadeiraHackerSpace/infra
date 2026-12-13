@@ -1,0 +1,16 @@
+# Binários e artefatos Go
+orchestrator/bin/
+orchestrator/mhc-ctl
+*.test
+*.out
+coverage.txt
+
+# Ansible
+*.retry
+.vault_pass
+ansible/inventory/hosts.local.yml
+
+# Segredos / ambiente
+.env
+*.key
+*.pem

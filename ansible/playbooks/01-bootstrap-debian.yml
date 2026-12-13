@@ -1,0 +1,41 @@
+---
+- name: Bootstrap e hardening base dos nós Debian do MHC
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Atualizar cache apt e instalar pacotes essenciais
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - curl
+          - ca-certificates
+          - gnupg
+          - nftables
+          - unattended-upgrades
+          - fail2ban
+          - sudo
+        state: present
+
+    - name: Desabilitar login SSH com root e autenticação por senha
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+        validate: "sshd -t -f %s"
+      loop:
+        - { regexp: "^#?PermitRootLogin", line: "PermitRootLogin no" }
+        - { regexp: "^#?PasswordAuthentication", line: "PasswordAuthentication no" }
+      notify: Reiniciar sshd
+
+    - name: Garantir que nftables esteja habilitado e ativo
+      ansible.builtin.systemd:
+        name: nftables
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Reiniciar sshd
+      ansible.builtin.systemd:
+        name: ssh
+        state: restarted

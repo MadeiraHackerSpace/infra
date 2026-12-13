@@ -1,0 +1,28 @@
+---
+# Variáveis globais da infraestrutura MHC (Incus + mhc-orchestrator)
+incus_storage_pool: "default"
+incus_storage_driver: "zfs" # ou "btrfs" / "dir" conforme hardware do nó
+
+incus_labs_project: "mhc-labs"
+incus_labs_project_limits:
+  limits.cpu: "8"
+  limits.memory: "16GiB"
+  limits.instances: "12"
+
+incus_labs_bridge: "incusbr-labs"
+incus_labs_cidr: "10.130.0.1/24"
+incus_labs_subnet: "10.130.0.0/24"
+
+incus_restricted_profile: "mhc-sandbox-restricted"
+incus_restricted_cpu: "2"
+incus_restricted_memory: "2GiB"
+incus_restricted_disk: "10GiB"
+
+# Sub-redes administrativas do clube que os labs NUNCA devem alcançar
+mhc_admin_lan_cidrs:
+  - "192.168.0.0/16"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+
+mhc_orch_user: "mhc-orch"
+mhc_orch_listen_addr: "127.0.0.1:8090"

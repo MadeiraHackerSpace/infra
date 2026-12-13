@@ -1,0 +1,32 @@
+[Unit]
+Description=Madeira Hacker Club Incus Lab Orchestrator (mhc-ctl)
+Documentation=https://github.com/MadeiraHackerSpace/infra
+After=network-online.target incus.service
+Wants=network-online.target
+Requires=incus.service
+
+[Service]
+Type=simple
+User=mhc-orch
+Group=incus-admin
+ExecStart=/usr/local/bin/mhc-ctl serve
+Restart=on-failure
+RestartSec=5s
+
+# Hardening systemd
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ReadWritePaths=/var/lib/incus
+
+[Install]
+WantedBy=multi-user.target

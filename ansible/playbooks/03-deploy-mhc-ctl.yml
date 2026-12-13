@@ -1,0 +1,39 @@
+---
+- name: Deploy do daemon mhc-orchestrator (mhc-ctl)
+  hosts: nodes_lab
+  become: true
+
+  tasks:
+    - name: Criar usuário de sistema dedicado mhc-orch no grupo incus-admin
+      ansible.builtin.user:
+        name: "{{ mhc_orch_user }}"
+        system: true
+        shell: /usr/sbin/nologin
+        groups: incus-admin
+        append: true
+        create_home: false
+
+    - name: Instalar unit systemd hardened para mhc-orchestrator
+      ansible.builtin.copy:
+        src: ../../orchestrator/deploy/mhc-orchestrator.service
+        dest: /etc/systemd/system/mhc-orchestrator.service
+        mode: "0644"
+      notify:
+        - Systemd daemon-reload
+        - Reiniciar mhc-orchestrator
+
+    - name: Garantir que mhc-orchestrator esteja habilitado e em execução
+      ansible.builtin.systemd:
+        name: mhc-orchestrator
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Systemd daemon-reload
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Reiniciar mhc-orchestrator
+      ansible.builtin.systemd:
+        name: mhc-orchestrator
+        state: restarted

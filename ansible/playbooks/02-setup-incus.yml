@@ -1,0 +1,92 @@
+---
+- name: Instalação e configuração declarativa do Incus para o MHC
+  hosts: nodes_lab
+  become: true
+
+  tasks:
+    - name: Instalar repositório e pacote Incus (Zabbly stable)
+      ansible.builtin.apt:
+        name:
+          - incus
+          - incus-client
+        state: present
+        update_cache: true
+
+    - name: Garantir que o serviço incus esteja ativo
+      ansible.builtin.systemd:
+        name: incus
+        enabled: true
+        state: started
+
+    - name: Criar bridge isolada incusbr-labs
+      ansible.builtin.command:
+        cmd: >
+          incus network create {{ incus_labs_bridge }}
+          ipv4.address={{ incus_labs_cidr }}
+          ipv4.nat=true
+          ipv6.address=none
+      register: net_create
+      failed_when: net_create.rc != 0 and 'already exists' not in net_create.stderr
+      changed_when: net_create.rc == 0
+
+    - name: Criar projeto isolado mhc-labs
+      ansible.builtin.command:
+        cmd: incus project create {{ incus_labs_project }}
+      register: proj_create
+      failed_when: proj_create.rc != 0 and 'already exists' not in proj_create.stderr
+      changed_when: proj_create.rc == 0
+
+    - name: Aplicar limites globais ao projeto mhc-labs
+      ansible.builtin.command:
+        cmd: incus project set {{ incus_labs_project }} {{ item.key }}={{ item.value }}
+      loop: "{{ incus_labs_project_limits | dict2items }}"
+      changed_when: false
+
+    - name: Criar profile restrito no projeto mhc-labs
+      ansible.builtin.command:
+        cmd: incus profile create {{ incus_restricted_profile }} --project {{ incus_labs_project }}
+      register: prof_create
+      failed_when: prof_create.rc != 0 and 'already exists' not in prof_create.stderr
+      changed_when: prof_create.rc == 0
+
+    - name: Configurar políticas de segurança e cotas no profile restrito
+      ansible.builtin.command:
+        cmd: >
+          incus profile set {{ incus_restricted_profile }}
+          --project {{ incus_labs_project }}
+          {{ item.key }}={{ item.value }}
+      loop:
+        - { key: "security.privileged", value: "false" }
+        - { key: "security.nesting", value: "false" }
+        - { key: "limits.cpu", value: "{{ incus_restricted_cpu }}" }
+        - { key: "limits.memory", value: "{{ incus_restricted_memory }}" }
+      changed_when: false
+
+    - name: Associar bridge incusbr-labs ao profile restrito
+      ansible.builtin.command:
+        cmd: >
+          incus profile device add {{ incus_restricted_profile }} eth0 nic
+          network={{ incus_labs_bridge }} name=eth0
+          --project {{ incus_labs_project }}
+      register: nic_add
+      failed_when: nic_add.rc != 0 and 'already exists' not in nic_add.stderr
+      changed_when: nic_add.rc == 0
+
+    - name: Configurar isolamento nftables bloqueando acesso de incusbr-labs à LAN administrativa
+      ansible.builtin.copy:
+        dest: /etc/nftables.d/mhc-labs-isolation.nft
+        mode: "0640"
+        content: |
+          table inet mhc_labs_isolation {
+            chain forward {
+              type filter hook forward priority filter - 10; policy accept;
+              iifname "{{ incus_labs_bridge }}" oifname != "{{ incus_labs_bridge }}" ip daddr { {{ mhc_admin_lan_cidrs | join(', ') }} } drop
+            }
+          }
+      notify: Recarregar nftables
+
+  handlers:
+    - name: Recarregar nftables
+      ansible.builtin.command:
+        cmd: nft -f /etc/nftables.conf
+      changed_when: true

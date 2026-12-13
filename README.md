@@ -1,94 +1,56 @@
-# LHC Kubernetes Homelab Infra
+# MadeiraHackerSpace / infra
 
-Esse é um projeto aberto e colaborativo e têm como objetivo, prover um ambiente para criação de laboratórios, utilizando Kubernetes com a utilização da IaC e GitOps
-para gerenciar toda a sua configuração.
+Infraestrutura GitOps e orquestração própria de laboratórios efêmeros do **Madeira Hacker Club (MHC)**, construída sobre **Debian**, **Incus** (LXC + QEMU/KVM), **Ansible** e um daemon/CLI de segurança em **Go** (`mhc-ctl` / `mhc-orchestrator`).
 
-## 🚀 Começando
+## Visão Geral da Arquitetura
 
-Essas instruções permitirão que você obtenha uma cópia do projeto em operação na sua máquina local para fins de desenvolvimento e teste.
+- **Motor de Virtualização e Containers:** [Incus](https://linuxcontainers.org/incus/) rodando nativamente em nós Debian, unificando containers de sistema e VMs leves.
+- **Camada GitOps (`ansible/`):** Provisionamento declarativo dos hosts bare-metal, hardening base, configuração de rede isolada (`incusbr-labs` + `nftables`), `Projects` e `Profiles` do Incus.
+- **Camada Opinativa e Proxy de Segurança (`orchestrator/`):** Daemon e CLI em Go (`mhc-ctl`) que media o acesso dos membros ao socket Unix do Incus (`/var/lib/incus/unix.socket`), aplicando:
+  - Autenticação via identidade Tailscale (`Tailscale-User-Login`).
+  - Isolamento obrigatório no projeto `mhc-labs` com perfil restrito (`mhc-sandbox-restricted`, `security.privileged=false`).
+  - Cotas rígidas de CPU, memória e número máximo de laboratórios simultâneos por membro.
+  - **TTL Reaper** em background para destruição automática de ambientes expirados.
 
-### 📋 Pré-requisitos
+> **Segurança:** Inventários reais com IPs, chaves e Ansible Vaults ficam isolados no repositório privado [`MadeiraHackerSpace/infra-private`](https://github.com/MadeiraHackerSpace/infra-private).
 
-De que coisas você precisa para instalar o software e como instalá-lo?
-- [k3s](https://docs.k3s.io/quick-start#install-script)
-- [helm](https://helm.sh/docs/intro/install/#from-script)
-- [terraform](https://developer.hashicorp.com/terraform/install?product_intent=terraform#linux)
-- [kubectl](https://kubernetes.io/pt-br/docs/tasks/tools/install-kubectl-linux/#instale-o-bin%C3%A1rio-kubectl-no-linux-usando-o-curl)
-- [git](https://git-scm.com/downloads)
+## Estrutura do Repositório
 
-
-### 🔧 Instalação
-
-Para realizar a instalação do seu ambiente, execute os seguintes passos (substituindo os valores das variáveis *REPO* e *BRANCH*) e indique que apps deseja instalar:
-
-```
-export REPO=SEU_USERNAME/NOME_DO_REPO
-export BRANCH=SUA_BRANCH
-export APPS='kube-prometheus'
-```
-
-E execute a instalação:
-```
-export INSTALL_URL=https://raw.githubusercontent.com/${REPO}/refs/heads/${BRANCH}/install.sh
-curl -s $INSTALL_URL | sudo env INSTALL_URL="$INSTALL_URL" BRANCH="$BRANCH" REPO="$REPO" APPS="$APPS" bash
-```
-
-### ⚙️  Executando
-
-Para operar o cluster kubernetes use o binário do k3s sob o sudo, por exemplo `sudo k3s kubectl get pods -A` ou copie as configurações do k3s para seu usuário:
-
-```
-sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/k3s-config.yaml
-sudo chown $(id -u):$(id -g) ~/.kube/k3s-config.yaml
-export KUBECONFIG=~/.kube/k3s-config.yaml
-```
-
-## 🌐 Acesso
-
-Adicione o IP do loadbalancer e os nomes dos serviços utilizados no seu /etc/hosts, como por exemplo:
-```
-echo "$(kubectl get svc -A -l app.kubernetes.io/name=traefik -o jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}') argo.homelab grafana.homelab prometheus.homelab alertmanager.homelab" | sudo tee -a /etc/hosts > /dev/null
+```text
+infra/
+├── README.md
+├── docs/
+│   ├── MHC_INFRA_CONTEXT.md          # Fonte única de verdade (arquitetura e decisões)
+│   └── ARCHITECTURE.md               # Diagramas de rede, VLANs e modelo de ameaças
+├── ansible/
+│   ├── ansible.cfg
+│   ├── inventory/hosts.yml           # Exemplo/template de inventário público
+│   ├── group_vars/all.yml            # Variáveis globais (pools ZFS, bridges, cotas)
+│   └── playbooks/
+│       ├── 01-bootstrap-debian.yml   # Hardening base, SSH, Tailscale, firewall
+│       ├── 02-setup-incus.yml        # Instalação Incus, storage pools, networks e profiles
+│       └── 03-deploy-mhc-ctl.yml     # Build/deploy do daemon Go e unit systemd
+└── orchestrator/                     # Projeto Go (mhc-ctl & mhc-orchestrator)
+    ├── go.mod
+    ├── go.sum
+    ├── cmd/mhc-ctl/main.go
+    ├── internal/
+    │   ├── config/config.go
+    │   ├── incusclient/
+    │   ├── reaper/ttl_reaper.go
+    │   └── api/
+    └── deploy/mhc-orchestrator.service
 ```
 
-A senha do usuário *admin* do argocd pode ser obtida com o comando:
+## Desenvolvimento Local (`orchestrator/`)
+
+```bash
+cd orchestrator
+go test ./...
+go build ./cmd/mhc-ctl
 ```
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-```
 
-Use a URL https://argo.homelab/
+## Documentação
 
-## 🖇️ Colaborando
-
-Por favor, leia o [CONTRIBUTING.md](https://github.com/lhc/infra/blob/main/CONTRIBUTING.md) para obter detalhes sobre o nosso código de conduta e o processo para nos enviar pedidos de solicitação.
-
-## 📌 Versão
-
-Nós usamos [SemVer](http://semver.org/) para controle de versão. Para as versões disponíveis, observe as [tags neste repositório](https://github.com/suas/tags/do/projeto).
-
-## ✒️ Autores
-
-Mencione todos aqueles que ajudaram a levantar o projeto desde o seu início
-
-* **Andreyev** -
-* **Marcelo Pires** -
-* **Douglas Esteves** -
-* **Manassés Souza** -
-* **Bruno Lima** -
-
-Você também pode ver a lista de todos os [colaboradores](https://github.com/lhc/infra/graphs/contributors) que participam deste projeto.
-
-## 📄 Licença
-
-Este projeto está sob a licença (GPL v3) - veja o texto original em [LICENSE.md](https://github.com/lhc/infra/LICENSE.md) para detalhes.
-
-## 🎁 Expressões de gratidão
-
-* Conte a outras pessoas sobre este projeto 📢;
-* Convide alguém da equipe para um café ☕;
-* Um agradecimento publicamente 🫂;
-* etc.
-
-
----
-⌨️ com ❤️ por [LHC](https://lhc.net.br/) 😊
-
+- [Contexto e Arquitetura (`docs/MHC_INFRA_CONTEXT.md`)](docs/MHC_INFRA_CONTEXT.md)
+- [Arquitetura de Rede e Modelo de Ameaças (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
