@@ -561,29 +561,29 @@
     <section id="gitops-adr" class="card">
       <div class="section-head">
         <div>
-          <h2>5. Separação GitOps &amp; ADRs Planejados (Issue #1)</h2>
-          <p>Clique em um ADR para inspecionar a decisão arquitetural antes da implementação.</p>
+          <h2>5. Separação GitOps &amp; ADRs Formalizados (Issue #1)</h2>
+          <p>Clique em um ADR para inspecionar a decisão aceita e acessar o documento completo em <code>docs/adr/</code>.</p>
         </div>
       </div>
 
       <div class="adr-grid">
         <button type="button" class="adr-card" data-adr="1">
-          <span class="adr-tag">ADR-001 · Hypervisor</span>
+          <span class="adr-tag">ADR-001 · Aceito · Hypervisor</span>
           <strong>Incus sobre Debian para Labs Efêmeros</strong>
           <span style="font-size:0.83rem;color:var(--muted);">Unifica LXC + KVM com baixo overhead e SDK Go nativo.</span>
         </button>
         <button type="button" class="adr-card" data-adr="2">
-          <span class="adr-tag">ADR-002 · GitOps</span>
+          <span class="adr-tag">ADR-002 · Aceito · GitOps</span>
           <strong>Separação Público (infra) vs Privado (infra-private)</strong>
           <span style="font-size:0.83rem;color:var(--muted);">Código aberto sem vazamento de IPs, vaults ou chaves.</span>
         </button>
         <button type="button" class="adr-card" data-adr="3">
-          <span class="adr-tag">ADR-003 · Segurança</span>
+          <span class="adr-tag">ADR-003 · Aceito · Segurança</span>
           <strong>Proxy Go mhc-ctl + Identidade Headscale</strong>
           <span style="font-size:0.83rem;color:var(--muted);">Control plane self-hosted sem expor socket root do Incus.</span>
         </button>
         <button type="button" class="adr-card" data-adr="4">
-          <span class="adr-tag">ADR-004 · Estado</span>
+          <span class="adr-tag">ADR-004 · Aceito · Estado</span>
           <strong>Metadados Incus + TTL Reaper na v1</strong>
           <span style="font-size:0.83rem;color:var(--muted);">Zero dependência de PostgreSQL/SQLite externo.</span>
         </button>
@@ -594,7 +594,8 @@
   <dialog id="adrDialog">
     <h3 id="adrTitle" style="margin-top:0;"></h3>
     <p id="adrBody" style="color:var(--muted);"></p>
-    <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:0.75rem;">
+      <a id="adrDocLink" href="../adr/README.md" style="color:var(--accent);font-size:0.88rem;">Abrir documento ADR completo →</a>
       <button type="button" id="closeAdrBtn">Fechar</button>
     </div>
   </dialog>
@@ -775,20 +776,24 @@
     // Dialog ADRs
     const adrData = {
       1: {
-        title: 'ADR-001: Incus sobre Debian para Laboratórios Efêmeros',
-        body: 'Incus unifica containers de sistema (LXC) e VMs (QEMU/KVM) sobre Debian com baixíssimo overhead em mini-PCs, além de oferecer API REST completa e SDK oficial em Go. Proxmox VE segue ótimo para nós gerais e ZSvirt fica restrito a oficinas específicas.'
+        title: 'ADR-001 (Aceito): Incus sobre Debian para Laboratórios Efêmeros',
+        body: 'Incus unifica containers de sistema (LXC) e VMs (QEMU/KVM) sobre Debian com baixíssimo overhead em mini-PCs, além de oferecer API REST completa e SDK oficial em Go. Proxmox VE segue ótimo para nós gerais e ZSvirt fica restrito a oficinas específicas.',
+        href: '../adr/001-incus-hypervisor.md'
       },
       2: {
-        title: 'ADR-002: Separação GitOps Público (infra) vs Privado (infra-private)',
-        body: 'O código do orquestrador, documentação e templates de playbooks ficam públicos em MadeiraHackerSpace/infra para colaboração aberta da comunidade, enquanto IPs reais, inventários de nós e Ansible Vaults ficam isolados em MadeiraHackerSpace/infra-private.'
+        title: 'ADR-002 (Aceito): Separação GitOps Público (infra) vs Privado (infra-private)',
+        body: 'O código do orquestrador, documentação e templates de playbooks ficam públicos em MadeiraHackerSpace/infra para colaboração aberta da comunidade, enquanto IPs reais, inventários de nós e Ansible Vaults ficam isolados em MadeiraHackerSpace/infra-private.',
+        href: '../adr/002-gitops-public-private-split.md'
       },
       3: {
-        title: 'ADR-003: Proxy de Segurança mhc-ctl + Identidade Headscale',
-        body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando identidade oriunda da malha self-hosted Headscale (https://github.com/juanfont/headscale), restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.'
+        title: 'ADR-003 (Aceito): Proxy de Segurança mhc-ctl + Identidade Headscale',
+        body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando identidade oriunda da malha self-hosted Headscale (https://github.com/juanfont/headscale), restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.',
+        href: '../adr/003-mhc-ctl-headscale-proxy.md'
       },
       4: {
-        title: 'ADR-004: Metadados Incus + TTL Reaper na v1',
-        body: 'Em vez de manter um banco de dados externo na v1, proprietário (user.mhc.owner), template (user.mhc.template) e expiração (user.mhc.expires_at) são armazenados diretamente na configuração da instância Incus e varridos a cada 5 minutos.'
+        title: 'ADR-004 (Aceito): Metadados Incus + TTL Reaper na v1',
+        body: 'Em vez de manter um banco de dados externo na v1, proprietário (user.mhc.owner), template (user.mhc.template) e expiração (user.mhc.expires_at) são armazenados diretamente na configuração da instância Incus e varridos a cada 5 minutos.',
+        href: '../adr/004-ephemeral-ttl-metadata.md'
       }
     };
 
@@ -798,6 +803,7 @@
         const d = adrData[card.dataset.adr];
         document.getElementById('adrTitle').textContent = d.title;
         document.getElementById('adrBody').textContent = d.body;
+        document.getElementById('adrDocLink').setAttribute('href', d.href);
         dialog.showModal();
       });
     });
