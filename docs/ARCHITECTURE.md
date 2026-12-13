@@ -3,8 +3,8 @@
 ## 1. Topologia de Rede
 
 ```text
-[Membro MHC via Tailscale]
-          │ (HTTPS / Tailscale Serve)
+[Membro MHC via Headscale (juanfont/headscale)]
+          │ (HTTPS / Reverse Proxy)
           ▼
 ┌─────────────────────────────────────────┐
 │ Host Debian (mhc-lab-node)              │

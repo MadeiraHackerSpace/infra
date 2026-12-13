@@ -16,7 +16,7 @@
    * **Camada Opinativa em Go (`mhc-ctl` / `mhc-orchestrator`):** Desenvolver um daemon/CLI em Go que atua como *proxy de segurança* entre os membros do clube e o Unix socket do Incus (`/var/lib/incus/unix.socket`).
 3. **Premissas Críticas de Segurança (Autodefesa Digital):**
    * **Nunca expor o Unix socket do Incus diretamente aos membros** (acesso ao socket equivale a `root` no host).
-   * O serviço em Go valida a identidade do membro (via Tailscale identity headers ou GitHub OAuth), força a criação dentro de um `Project` isolado (`mhc-labs`), aplica obrigatoriamente perfis restritos (`security.privileged=false`, cotas rígidas de CPU/RAM/Disco, rede isolada) e impõe **TTL (Time-To-Live)** para destruição automática de ambientes efêmeros.
+   * O serviço em Go valida a identidade do membro (via malha self-hosted [Headscale](https://github.com/juanfont/headscale) ou GitHub OAuth), força a criação dentro de um `Project` isolado (`mhc-labs`), aplica obrigatoriamente perfis restritos (`security.privileged=false`, cotas rígidas de CPU/RAM/Disco, rede isolada) e impõe **TTL (Time-To-Live)** para destruição automática de ambientes efêmeros.
 
 ---
 

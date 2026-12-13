@@ -7,7 +7,7 @@ Infraestrutura GitOps e orquestração própria de laboratórios efêmeros do **
 - **Motor de Virtualização e Containers:** [Incus](https://linuxcontainers.org/incus/) rodando nativamente em nós Debian, unificando containers de sistema e VMs leves.
 - **Camada GitOps (`ansible/`):** Provisionamento declarativo dos hosts bare-metal, hardening base, configuração de rede isolada (`incusbr-labs` + `nftables`), `Projects` e `Profiles` do Incus.
 - **Camada Opinativa e Proxy de Segurança (`orchestrator/`):** Daemon e CLI em Go (`mhc-ctl`) que media o acesso dos membros ao socket Unix do Incus (`/var/lib/incus/unix.socket`), aplicando:
-  - Autenticação via identidade Tailscale (`Tailscale-User-Login`).
+  - Autenticação via malha self-hosted [Headscale](https://github.com/juanfont/headscale) (identidade propagada por proxy reverso).
   - Isolamento obrigatório no projeto `mhc-labs` com perfil restrito (`mhc-sandbox-restricted`, `security.privileged=false`).
   - Cotas rígidas de CPU, memória e número máximo de laboratórios simultâneos por membro.
   - **TTL Reaper** em background para destruição automática de ambientes expirados.

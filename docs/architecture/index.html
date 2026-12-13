@@ -378,7 +378,7 @@
       <div class="brand-badge">MHC</div>
       <div>
         <h1>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual</h1>
-        <p>Madeira Hacker Club · Incus + Ansible + Go Orchestrator (Zero código antes da arquitetura)</p>
+        <p>Madeira Hacker Club · Incus + Ansible + Headscale + Go Orchestrator (Zero código antes da arquitetura)</p>
       </div>
     </div>
     <nav aria-label="Navegação de seções">
@@ -446,8 +446,8 @@
           <!-- Membro MHC -->
           <rect x="20" y="130" width="175" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
           <text x="107" y="162" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Membro MHC</text>
-          <text x="107" y="184" text-anchor="middle" fill="var(--muted)" font-size="11.5">Tailscale Identity</text>
-          <text x="107" y="203" text-anchor="middle" fill="var(--accent)" font-size="11">Tailscale-User-Login</text>
+          <text x="107" y="184" text-anchor="middle" fill="var(--muted)" font-size="11.5">Headscale Mesh VPN</text>
+          <text x="107" y="203" text-anchor="middle" fill="var(--accent)" font-size="11">juanfont/headscale</text>
 
           <!-- mhc-orchestrator -->
           <rect x="275" y="118" width="215" height="130" rx="12" fill="var(--surface-alt)" stroke="var(--purple)" stroke-width="2" />
@@ -579,8 +579,8 @@
         </button>
         <button type="button" class="adr-card" data-adr="3">
           <span class="adr-tag">ADR-003 · Segurança</span>
-          <strong>Proxy Go mhc-ctl + Tailscale Identity</strong>
-          <span style="font-size:0.83rem;color:var(--muted);">Elimina exposição direta do socket root do Incus.</span>
+          <strong>Proxy Go mhc-ctl + Identidade Headscale</strong>
+          <span style="font-size:0.83rem;color:var(--muted);">Control plane self-hosted sem expor socket root do Incus.</span>
         </button>
         <button type="button" class="adr-card" data-adr="4">
           <span class="adr-tag">ADR-004 · Estado</span>
@@ -613,7 +613,7 @@
     const scenarios = {
       provision: {
         color: 'var(--accent)',
-        text: '<strong>Fluxo Provisionar Lab:</strong> O membro autentica via Tailscale; o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.'
+        text: '<strong>Fluxo Provisionar Lab:</strong> O membro autentica via malha <strong>Headscale</strong> (<code>juanfont/headscale</code>); o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.'
       },
       reaper: {
         color: 'var(--purple)',
@@ -783,8 +783,8 @@
         body: 'O código do orquestrador, documentação e templates de playbooks ficam públicos em MadeiraHackerSpace/infra para colaboração aberta da comunidade, enquanto IPs reais, inventários de nós e Ansible Vaults ficam isolados em MadeiraHackerSpace/infra-private.'
       },
       3: {
-        title: 'ADR-003: Proxy de Segurança mhc-ctl + Identidade Tailscale',
-        body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando Tailscale-User-Login, restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.'
+        title: 'ADR-003: Proxy de Segurança mhc-ctl + Identidade Headscale',
+        body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando identidade oriunda da malha self-hosted Headscale (https://github.com/juanfont/headscale), restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.'
       },
       4: {
         title: 'ADR-004: Metadados Incus + TTL Reaper na v1',
