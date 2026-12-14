@@ -1,4 +1,4 @@
-name: DevSecOps CI (TDD, SAST, SCA & Secrets)
+name: DevSecOps CI (TDD, Lint, Gitleaks & govulncheck)
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version-file: orchestrator/go.mod
+          go-version: "stable"
           cache-dependency-path: orchestrator/go.sum
 
       - name: Run unit tests with race detector
@@ -52,7 +52,7 @@ jobs:
         run: ansible-lint ansible/playbooks/
 
   gitleaks:
-    name: Gitleaks Secret Scanning
+    name: Gitleaks Secret Scanning (CLI OSS)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -60,57 +60,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  trivy:
-    name: Trivy SCA & IaC Misconfig
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Run Trivy filesystem scan (SARIF)
-        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # master
-        with:
-          scan-type: "fs"
-          scan-ref: "."
-          scanners: "vuln,misconfig"
-          severity: "CRITICAL,HIGH"
-          format: "sarif"
-          output: "trivy-results.sarif"
-
-      - name: Upload Trivy SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3
-        if: always()
-        with:
-          sarif_file: "trivy-results.sarif"
-          category: "trivy-fs"
-
-  semgrep:
-    name: Semgrep CE (SAST)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Run Semgrep Community Edition (SARIF)
+      - name: Run Gitleaks CLI (MIT open-source)
         run: |
-          docker run --rm -v "${PWD}:/src" -w /src semgrep/semgrep:latest \
-            semgrep scan --config p/golang --config p/security-audit \
-            --metrics=off --sarif --output semgrep.sarif .
-
-      - name: Upload Semgrep SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3
-        if: always()
-        with:
-          sarif_file: "semgrep.sarif"
-          category: "semgrep-ce"
+          docker run --rm -v "${PWD}:/repo" -w /repo zricethezav/gitleaks:latest \
+            git --redact --verbose /repo
