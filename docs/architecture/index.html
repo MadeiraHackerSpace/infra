@@ -84,11 +84,21 @@
       margin: 0;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       background-image:
         radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
         radial-gradient(circle at 85% 30%, color-mix(in srgb, var(--purple) 10%, transparent), transparent 45%);
+    }
+
+    h1, h2, h3, strong {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
     }
 
     /* Subtle technical grid backdrop */
@@ -227,9 +237,10 @@
 
     .hero p {
       margin: 0;
-      max-width: 78ch;
+      max-width: 68ch;
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
+      line-height: 1.65;
     }
 
     /* Spotlight Bento Cards */
@@ -327,7 +338,9 @@
 
     .section-head p {
       margin: 0;
-      font-size: 0.88rem;
+      max-width: 64ch;
+      font-size: 0.89rem;
+      line-height: 1.55;
       color: var(--muted);
     }
 
@@ -402,19 +415,21 @@
 
     .status-banner {
       margin-top: 0.95rem;
-      padding: 0.8rem 1rem;
+      padding: 0.9rem 1.1rem;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      font-size: 0.89rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
       display: flex;
-      align-items: center;
-      gap: 0.65rem;
+      align-items: flex-start;
+      gap: 0.7rem;
     }
 
     .dot {
       width: 10px;
       height: 10px;
+      margin-top: 0.42rem;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -466,25 +481,36 @@
     }
 
     .term-body {
-      padding: 1rem;
-      min-height: 175px;
-      white-space: pre-wrap;
-      line-height: 1.5;
+      padding: 1rem 1.1rem;
+      min-height: 185px;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.55;
     }
 
     .ttl-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 0.8rem;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
       margin-top: 1rem;
     }
 
     .ttl-step {
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 0.9rem;
+      border-radius: 12px;
+      padding: 1rem 1.05rem;
       background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ttl-step p {
+      margin: 0 !important;
+      font-size: 0.84rem !important;
+      line-height: 1.5;
+      color: var(--muted);
     }
 
     .ttl-step.active-step {
@@ -495,18 +521,20 @@
 
     .adr-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 0.9rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
     }
 
     .adr-card {
       text-align: left;
-      padding: 1.05rem;
+      padding: 1.1rem 1.15rem;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      display: grid;
-      gap: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      line-height: 1.5;
     }
 
     .adr-tag {
@@ -544,11 +572,18 @@
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85em;
-      padding: 0.12rem 0.35rem;
+      font-size: 0.83em;
+      padding: 0.12rem 0.38rem;
       border-radius: 5px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    footer.lhc-footer p {
+      max-width: 68ch;
+      margin: 0 auto;
+      line-height: 1.65;
     }
   </style>
 </head>
@@ -861,11 +896,13 @@
         </div>
       </div>
     </section>
-    <footer class="card reveal" style="text-align:center;font-size:0.86rem;color:var(--muted);">
-      <strong style="color:var(--text);">Inspiração &amp; Cultura Hackerspace:</strong>
-      Os projetos e a infraestrutura aberta do <strong>Madeira Hacker Club (MHC)</strong> têm inspiração direta no
-      <a href="https://lhc.net.br/" style="color:var(--accent);font-weight:600;">Laboratório Hacker de Campinas (LHC)</a>
-      e no projeto <a href="https://github.com/lhc/infra" style="color:var(--accent);font-weight:600;">lhc/infra</a>.
+    <footer class="card reveal lhc-footer" style="text-align:center;font-size:0.88rem;color:var(--muted);">
+      <p>
+        <strong style="color:var(--text);">Inspiração &amp; Cultura Hackerspace:</strong>
+        Os projetos e a infraestrutura aberta do <strong>Madeira Hacker Club (MHC)</strong> têm inspiração direta no
+        <a href="https://lhc.net.br/" style="color:var(--accent);font-weight:600;">Laboratório Hacker de Campinas (LHC)</a>
+        e no projeto <a href="https://github.com/lhc/infra" style="color:var(--accent);font-weight:600;">lhc/infra</a>.
+      </p>
     </footer>
   </main>
 
