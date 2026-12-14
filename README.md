@@ -1,5 +1,11 @@
 # MadeiraHackerSpace / infra
 
+[![DevSecOps CI](https://github.com/MadeiraHackerSpace/infra/actions/workflows/ci-devsecops.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/ci-devsecops.yml)
+[![CodeQL SAST](https://github.com/MadeiraHackerSpace/infra/actions/workflows/codeql.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/codeql.yml)
+[![Security Scanners](https://github.com/MadeiraHackerSpace/infra/actions/workflows/security-scanners.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/security-scanners.yml)
+[![Arquitetura Interativa](https://img.shields.io/badge/Arquitetura-GitHub%20Pages-38bdf8?logo=githubpages&logoColor=white)](https://madeirahackerspace.github.io/infra/)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
+
 Infraestrutura aberta, GitOps e orquestração segura de laboratórios efêmeros do **Madeira Hacker Club (MHC)** — construída sobre **Debian**, **Incus** (LXC + QEMU/KVM), **Headscale** ([`juanfont/headscale`](https://github.com/juanfont/headscale)), **Ansible** e um proxy/CLI em **Go** (`mhc-ctl` / `mhc-orchestrator`).
 
 ---
