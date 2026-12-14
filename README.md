@@ -3,6 +3,8 @@
 [![DevSecOps CI](https://github.com/MadeiraHackerSpace/infra/actions/workflows/ci-devsecops.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/ci-devsecops.yml)
 [![CodeQL SAST](https://github.com/MadeiraHackerSpace/infra/actions/workflows/codeql.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/codeql.yml)
 [![Security Scanners](https://github.com/MadeiraHackerSpace/infra/actions/workflows/security-scanners.yml/badge.svg)](https://github.com/MadeiraHackerSpace/infra/actions/workflows/security-scanners.yml)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/MadeiraHackerSpace/infra?filename=orchestrator%2Fgo.mod&logo=go&logoColor=white)](orchestrator/go.mod)
+[![Go Reference](https://pkg.go.dev/badge/github.com/MadeiraHackerSpace/infra/orchestrator.svg)](https://pkg.go.dev/github.com/MadeiraHackerSpace/infra/orchestrator)
 [![Arquitetura Interativa](https://img.shields.io/badge/Arquitetura-GitHub%20Pages-38bdf8?logo=githubpages&logoColor=white)](https://madeirahackerspace.github.io/infra/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
 
