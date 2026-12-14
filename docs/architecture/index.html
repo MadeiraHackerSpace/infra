@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <title>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual</title>
+  <meta name="description" content="Infraestrutura aberta e orquestração segura de laboratórios efêmeros do Madeira Hacker Club (Incus, Headscale, Ansible e Go).">
+  <link rel="canonical" href="https://madeirahackerspace.github.io/infra/architecture/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Madeira Hacker Club">
+  <meta property="og:title" content="MHC-INFRA &amp; MHC-CTL — Arquitetura Visual Interativa">
+  <meta property="og:description" content="Orquestração segura de laboratórios efêmeros para hackerspaces com Incus, Headscale, Ansible e Go. Inspirado no LHC.">
+  <meta property="og:url" content="https://madeirahackerspace.github.io/infra/architecture/">
+  <meta property="og:image" content="https://madeirahackerspace.github.io/infra/architecture/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MHC-INFRA &amp; MHC-CTL — Arquitetura Visual Interativa">
+  <meta name="twitter:description" content="Orquestração segura de laboratórios efêmeros para hackerspaces com Incus, Headscale, Ansible e Go.">
+  <meta name="twitter:image" content="https://madeirahackerspace.github.io/infra/architecture/og-card.png">
   <style>
     :root {
       --bg-light: #f4f6fb;
@@ -604,6 +618,8 @@
       <a href="#cli-sim">CLI &amp; TTL</a>
       <a href="#contratos">Contratos</a>
       <a href="#gitops-adr">ADRs</a>
+      <a href="https://github.com/MadeiraHackerSpace/infra" target="_blank" rel="noopener noreferrer" style="border-color:var(--accent);color:var(--accent);font-weight:600;">GitHub ↗</a>
+      <button id="sharePageBtn" type="button">Compartilhar</button>
       <button id="toggleMotionBtn" type="button">Pausar Animações</button>
     </nav>
   </header>
@@ -896,13 +912,18 @@
         </div>
       </div>
     </section>
-    <footer class="card reveal lhc-footer" style="text-align:center;font-size:0.88rem;color:var(--muted);">
+    <footer class="card reveal lhc-footer" style="text-align:center;font-size:0.88rem;color:var(--muted);display:grid;gap:0.9rem;">
       <p>
         <strong style="color:var(--text);">Inspiração &amp; Cultura Hackerspace:</strong>
         Os projetos e a infraestrutura aberta do <strong>Madeira Hacker Club (MHC)</strong> têm inspiração direta no
-        <a href="https://lhc.net.br/" style="color:var(--accent);font-weight:600;">Laboratório Hacker de Campinas (LHC)</a>
-        e no projeto <a href="https://github.com/lhc/infra" style="color:var(--accent);font-weight:600;">lhc/infra</a>.
+        <a href="https://lhc.net.br/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;">Laboratório Hacker de Campinas (LHC)</a>
+        e no projeto <a href="https://github.com/lhc/infra" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;">lhc/infra</a>.
       </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.6rem;">
+        <a href="https://github.com/MadeiraHackerSpace/infra" target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.9rem;border-radius:9px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600;">Repositório no GitHub ↗</a>
+        <a href="https://github.com/orgs/MadeiraHackerSpace/projects/1" target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.9rem;border-radius:9px;border:1px solid var(--border);color:var(--text);text-decoration:none;">Roadmap (Projects) ↗</a>
+        <button id="footerShareBtn" type="button">Compartilhar esta Página</button>
+      </div>
     </footer>
   </main>
 
@@ -1205,6 +1226,30 @@
       });
     });
     document.getElementById('closeAdrBtn').addEventListener('click', () => dialog.close());
+
+    // Compartilhamento nativo (Web Share API) com fallback para clipboard
+    async function handleShare(btn) {
+      const shareData = {
+        title: 'MHC-INFRA & MHC-CTL — Arquitetura Visual',
+        text: 'Infraestrutura aberta e orquestração segura de labs efêmeros do Madeira Hacker Club (Incus + Headscale + Ansible + Go).',
+        url: 'https://madeirahackerspace.github.io/infra/architecture/'
+      };
+      const original = btn.textContent;
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+        await navigator.clipboard.writeText(shareData.url);
+        btn.textContent = 'Link copiado!';
+      } catch (_) {
+        btn.textContent = 'Copie a URL do navegador';
+      }
+      setTimeout(() => { btn.textContent = original; }, 2200);
+    }
+
+    document.getElementById('sharePageBtn').addEventListener('click', function () { handleShare(this); });
+    document.getElementById('footerShareBtn').addEventListener('click', function () { handleShare(this); });
   </script>
 </body>
 </html>
