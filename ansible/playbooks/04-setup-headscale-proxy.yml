@@ -1,19 +1,51 @@
 ---
+# Pré-requisitos no nó alvo (nodes_lab):
+# 1. Cliente tailscaled conectado ao control plane Headscale (https://github.com/juanfont/headscale).
+# 2. Serviço local de forward_auth WhoIs Headscale (ex.: tailscale-nginx-auth ou adapter WhoIs)
+#    escutando em {{ mhc_proxy_auth_backend }} e respondendo /auth com Tailscale-User-Login.
 - name: Configurar Proxy Reverso Caddy (TLS 1.3 PQC) e integração Headscale para mhc-orchestrator
   hosts: nodes_lab
   become: true
 
   tasks:
+    - name: Detectar IP IPv4 da malha Headscale quando mhc_proxy_bind_ip não for sobrescrito
+      ansible.builtin.command:
+        cmd: tailscale ip -4
+      register: headscale_ip_cmd
+      when: mhc_proxy_bind_ip | length == 0
+      changed_when: false
+      check_mode: false
+
+    - name: Definir IP efetivo de bind do proxy na malha Headscale
+      ansible.builtin.set_fact:
+        mhc_proxy_effective_bind_ip: "{{ mhc_proxy_bind_ip if (mhc_proxy_bind_ip | length > 0) else (headscale_ip_cmd.stdout_lines | first | default('') | trim) }}"
+
+    - name: Garantir que o IP de bind do proxy é válido e acessível na malha Headscale
+      ansible.builtin.assert:
+        that:
+          - mhc_proxy_effective_bind_ip | length > 0
+          - mhc_proxy_effective_bind_ip != "127.0.0.1"
+        fail_msg: "Defina mhc_proxy_bind_ip no inventário privado ou conecte o nó ao Headscale (tailscale ip -4)."
+
+    - name: Verificar que o backend local de forward_auth Headscale está ativo
+      ansible.builtin.wait_for:
+        host: "{{ mhc_proxy_auth_host }}"
+        port: "{{ mhc_proxy_auth_port }}"
+        state: started
+        timeout: 5
+      check_mode: false
+
     - name: Garantir diretório de keyrings APT
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
 
-    - name: Baixar chave GPG oficial do repositório Caddy
+    - name: Baixar chave GPG oficial do repositório Caddy com verificação SHA256
       ansible.builtin.get_url:
         url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
         dest: /etc/apt/keyrings/caddy-stable.asc
+        checksum: "sha256:{{ mhc_caddy_gpg_sha256 }}"
         mode: "0644"
 
     - name: Configurar repositório APT oficial do Caddy
@@ -48,7 +80,7 @@
           }
 
           https://{{ mhc_proxy_domain }}:443 {
-            bind {{ mhc_proxy_bind_ip }}
+            bind {{ mhc_proxy_effective_bind_ip }}
             tls {{ mhc_proxy_tls_mode }} {
               protocols tls1.3
             }
@@ -74,7 +106,7 @@
               respond "Not Found" 404
             }
           }
-      notify: Recarregar caddy
+      notify: Reiniciar caddy
 
     - name: Garantir que Caddy esteja habilitado e ativo
       ansible.builtin.systemd:
@@ -96,7 +128,7 @@
         mode: "0640"
       notify: Recarregar nftables
 
-    - name: Restringir acesso à porta 443 do proxy exclusivamente à interface Headscale
+    - name: Restringir acesso à porta 443 (TCP e UDP/QUIC) exclusivamente à interface Headscale
       ansible.builtin.copy:
         dest: /etc/nftables.d/mhc-proxy-input.nft
         mode: "0640"
@@ -104,7 +136,7 @@
           table inet mhc_proxy_input {
             chain input {
               type filter hook input priority filter - 10; policy accept;
-              iifname != "{{ incus_headscale_iface }}" iifname != "lo" tcp dport 443 drop
+              iifname != "{{ incus_headscale_iface }}" iifname != "lo" meta l4proto { tcp, udp } th dport 443 drop
             }
           }
       notify: Recarregar nftables
@@ -118,10 +150,10 @@
       changed_when: false
 
   handlers:
-    - name: Recarregar caddy
+    - name: Reiniciar caddy
       ansible.builtin.systemd:
         name: caddy
-        state: reloaded
+        state: restarted
 
     - name: Recarregar nftables
       ansible.builtin.command:
