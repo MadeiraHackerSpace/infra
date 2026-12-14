@@ -40,6 +40,7 @@
         cmd: ssh -Q kex
       register: ssh_supported_kex
       changed_when: false
+      check_mode: false
 
     - name: Definir lista ordenada de KEX pós-quânticos e modernos suportados pelo host
       ansible.builtin.set_fact:
