@@ -86,3 +86,11 @@ go build ./cmd/mhc-ctl
 * **Debates e RFCs:** [GitHub Discussions](https://github.com/MadeiraHackerSpace/infra/discussions)
 * **Guia de Contribuição:** [CONTRIBUTING.md](CONTRIBUTING.md)
 * **Documentação Técnica:** [ADRs](docs/adr/README.md) · [DevSecOps](docs/DEVSECOPS.md) · [Contratos & TDD](docs/CONTRACTS_AND_TDD.md)
+
+---
+
+## Inspiração e Reconhecimento: Laboratório Hacker de Campinas (LHC)
+
+Este repositório e a própria cultura aberta de projetos do **Madeira Hacker Club (MHC)** têm inspiração direta e profunda no [**Laboratório Hacker de Campinas (LHC)**](https://lhc.net.br/) e no projeto pioneiro [`lhc/infra`](https://github.com/lhc/infra).
+
+Embora a implementação técnica do MHC tenha seguido um caminho próprio voltado a mini-PCs e laboratórios efêmeros com **Incus + Headscale + Go**, a filosofia colaborativa, a abertura do código de infraestrutura, o cuidado com documentação comunitária e o espírito hackerspace que orientam este trabalho nascem da referência construída pelo **LHC**. Nosso agradecimento público a toda a comunidade do LHC!
