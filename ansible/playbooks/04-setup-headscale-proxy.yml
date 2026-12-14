@@ -18,7 +18,12 @@
 
     - name: Definir IP efetivo de bind do proxy na malha Headscale
       ansible.builtin.set_fact:
-        mhc_proxy_effective_bind_ip: "{{ mhc_proxy_bind_ip if (mhc_proxy_bind_ip | length > 0) else (headscale_ip_cmd.stdout_lines | first | default('') | trim) }}"
+        mhc_proxy_effective_bind_ip: >-
+          {{
+            mhc_proxy_bind_ip
+            if (mhc_proxy_bind_ip | length > 0)
+            else (headscale_ip_cmd.stdout_lines | first | default('') | trim)
+          }}
 
     - name: Garantir que o IP de bind do proxy é válido e acessível na malha Headscale
       ansible.builtin.assert:
