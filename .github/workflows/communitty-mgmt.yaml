@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Check if first-time contributor
         id: check-contributor
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -59,7 +59,7 @@ jobs:
 
       - name: Welcome new issue contributor
         if: steps.check-contributor.outputs.is-first-issue == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const welcomeMessage = `👋 Bem vindo ao projeto do homelab, @${{ steps.check-contributor.outputs.author }}! 
@@ -87,7 +87,7 @@ jobs:
 
       - name: Welcome new PR contributor
         if: steps.check-contributor.outputs.is-first-pr == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const welcomeMessage = `🎉 Obrigado por enviar o seu primeiro pull request, @${{ steps.check-contributor.outputs.author }}!
@@ -128,7 +128,7 @@ jobs:
     
     steps:
       - name: Auto-tag issues and PRs
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           GITHUB-TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
         with:
