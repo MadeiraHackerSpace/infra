@@ -741,7 +741,7 @@
 
             <rect x="790" y="218" width="168" height="115" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="2" />
             <text x="874" y="245" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="700">LAN Admin MHC</text>
-            <text x="874" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">192.168/16 · 10/8 · 172.16/12</text>
+            <text x="874" y="266" text-anchor="middle" fill="var(--muted)" font-size="10.5">RFC1918 + 100.64/10 (CGNAT)</text>
             <text x="874" y="294" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="700">nftables: DROP ✕</text>
           </g>
 
@@ -780,7 +780,7 @@
         <div class="section-head">
           <div>
             <h3>3. Redução de Superfície de Ataque (DevSecOps)</h3>
-            <p>Impacto dos controles descritos em <a href="../DEVSECOPS.md" style="color:var(--accent);">docs/DEVSECOPS.md</a>.</p>
+            <p>Impacto dos controles descritos em <a href="https://github.com/MadeiraHackerSpace/infra/blob/main/docs/DEVSECOPS.md" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">docs/DEVSECOPS.md ↗</a>.</p>
           </div>
         </div>
         <canvas id="securityChart" width="520" height="290" aria-label="Gráfico de redução de risco DevSecOps"></canvas>
@@ -887,7 +887,7 @@
       <div class="section-head">
         <div>
           <h3>7. Clean Architecture, Contratos REST/CLI, TDD &amp; Governança (Issues #3 e #4)</h3>
-          <p>Contratos em <a href="../CONTRACTS_AND_TDD.md" style="color:var(--accent);">docs/CONTRACTS_AND_TDD.md</a> e fluxo aberto em <a href="../../CONTRIBUTING.md" style="color:var(--accent);">CONTRIBUTING.md</a>.</p>
+          <p>Contratos em <a href="https://github.com/MadeiraHackerSpace/infra/blob/main/docs/CONTRACTS_AND_TDD.md" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">docs/CONTRACTS_AND_TDD.md ↗</a> e fluxo aberto em <a href="https://github.com/MadeiraHackerSpace/infra/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">CONTRIBUTING.md ↗</a>.</p>
         </div>
       </div>
       <div class="ttl-grid" style="margin-top:0;">
@@ -936,7 +936,7 @@
     <h3 id="adrTitle" style="margin-top:0;"></h3>
     <p id="adrBody" style="color:var(--muted);"></p>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;gap:0.75rem;">
-      <a id="adrDocLink" href="../adr/README.md" style="color:var(--accent);font-size:0.88rem;">Abrir documento ADR completo →</a>
+      <a id="adrDocLink" href="https://github.com/MadeiraHackerSpace/infra/blob/main/docs/adr/README.md" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:0.88rem;">Abrir documento ADR completo ↗</a>
       <button type="button" id="closeAdrBtn">Fechar</button>
     </div>
   </dialog>
@@ -1201,22 +1201,22 @@
       1: {
         title: 'ADR-001 (Aceito): Incus sobre Debian para Laboratórios Efêmeros',
         body: 'Incus unifica containers de sistema (LXC) e VMs (QEMU/KVM) sobre Debian com baixíssimo overhead em mini-PCs, além de oferecer API REST completa e SDK oficial em Go. Proxmox VE segue ótimo para nós gerais e ZSvirt fica restrito a oficinas específicas.',
-        href: '../adr/001-incus-hypervisor.md'
+        href: 'https://github.com/MadeiraHackerSpace/infra/blob/main/docs/adr/001-incus-hypervisor.md'
       },
       2: {
         title: 'ADR-002 (Aceito): Separação GitOps Público (infra) vs Privado (infra-private)',
         body: 'O código do orquestrador, documentação e templates de playbooks ficam públicos em MadeiraHackerSpace/infra para colaboração aberta da comunidade, enquanto IPs reais, inventários de nós e Ansible Vaults ficam isolados em MadeiraHackerSpace/infra-private.',
-        href: '../adr/002-gitops-public-private-split.md'
+        href: 'https://github.com/MadeiraHackerSpace/infra/blob/main/docs/adr/002-gitops-public-private-split.md'
       },
       3: {
         title: 'ADR-003 (Aceito): Proxy de Segurança mhc-ctl + Identidade Headscale',
         body: 'Acesso direto ao /var/lib/incus/unix.socket equivale a root no host. O daemon Go atua como proxy obrigatório validando identidade oriunda da malha self-hosted Headscale (https://github.com/juanfont/headscale), restringindo o projeto para mhc-labs e aplicando o perfil mhc-sandbox-restricted.',
-        href: '../adr/003-mhc-ctl-headscale-proxy.md'
+        href: 'https://github.com/MadeiraHackerSpace/infra/blob/main/docs/adr/003-mhc-ctl-headscale-proxy.md'
       },
       4: {
         title: 'ADR-004 (Aceito): Metadados Incus + TTL Reaper na v1',
         body: 'Em vez de manter um banco de dados externo na v1, proprietário (user.mhc.owner), template (user.mhc.template) e expiração (user.mhc.expires_at) são armazenados diretamente na configuração da instância Incus e varridos a cada 5 minutos.',
-        href: '../adr/004-ephemeral-ttl-metadata.md'
+        href: 'https://github.com/MadeiraHackerSpace/infra/blob/main/docs/adr/004-ephemeral-ttl-metadata.md'
       }
     };
 
