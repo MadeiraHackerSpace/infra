@@ -1,56 +1,88 @@
 # MadeiraHackerSpace / infra
 
-Infraestrutura GitOps e orquestração própria de laboratórios efêmeros do **Madeira Hacker Club (MHC)**, construída sobre **Debian**, **Incus** (LXC + QEMU/KVM), **Ansible** e um daemon/CLI de segurança em **Go** (`mhc-ctl` / `mhc-orchestrator`).
+Infraestrutura aberta, GitOps e orquestração segura de laboratórios efêmeros do **Madeira Hacker Club (MHC)** — construída sobre **Debian**, **Incus** (LXC + QEMU/KVM), **Headscale** ([`juanfont/headscale`](https://github.com/juanfont/headscale)), **Ansible** e um proxy/CLI em **Go** (`mhc-ctl` / `mhc-orchestrator`).
 
-## Visão Geral da Arquitetura
+---
 
-- **Motor de Virtualização e Containers:** [Incus](https://linuxcontainers.org/incus/) rodando nativamente em nós Debian, unificando containers de sistema e VMs leves.
-- **Camada GitOps (`ansible/`):** Provisionamento declarativo dos hosts bare-metal, hardening base, configuração de rede isolada (`incusbr-labs` + `nftables`), `Projects` e `Profiles` do Incus.
-- **Camada Opinativa e Proxy de Segurança (`orchestrator/`):** Daemon e CLI em Go (`mhc-ctl`) que media o acesso dos membros ao socket Unix do Incus (`/var/lib/incus/unix.socket`), aplicando:
-  - Autenticação via malha self-hosted [Headscale](https://github.com/juanfont/headscale) (identidade propagada por proxy reverso).
-  - Isolamento obrigatório no projeto `mhc-labs` com perfil restrito (`mhc-sandbox-restricted`, `security.privileged=false`).
-  - Cotas rígidas de CPU, memória e número máximo de laboratórios simultâneos por membro.
-  - **TTL Reaper** em background para destruição automática de ambientes expirados.
+## Mapa Interativo da Arquitetura (HTML5 + SVG + Canvas)
 
-> **Segurança:** Inventários reais com IPs, chaves e Ansible Vaults ficam isolados no repositório privado [`MadeiraHackerSpace/infra-private`](https://github.com/MadeiraHackerSpace/infra-private).
+> **Explore a arquitetura completa antes de ler uma linha de código:**
+> **[Abrir `docs/architecture/index.html`](docs/architecture/index.html)**
+
+O diagrama interativo autocontido do projeto inclui:
+* **Topologia de Rede & Partículas SVG em Trânsito:** visualize os fluxos **Provisionar Lab**, **TTL Reaper (5m)** e **Bloqueio LAN Interna (`nftables`)** com controle de pausa acessível.
+* **Gráficos Animados:** comparativo técnico de hypervisors (**Incus** vs. **Proxmox VE** vs. **ZSvirt**) e redução de superfície de ataque DevSecOps.
+* **Simulador CLI (`mhc-ctl`) & Máquina de Estados TTL:** demonstração do ciclo efêmero sem banco de dados externo (metadados `user.mhc.*`).
+* **Cards de ADRs (`ADR-001` a `ADR-004`):** decisões arquiteturais aceitas clicáveis em modais nativos.
+
+Para visualizar localmente no navegador:
+
+```bash
+git clone https://github.com/MadeiraHackerSpace/infra.git
+cd infra/docs/architecture
+python3 -m http.server 8080
+# Acesse http://localhost:8080
+```
+
+---
+
+## Pilares da Arquitetura
+
+* **Motor de Labs (`Incus` sobre Debian):** unifica containers de sistema (LXC) e VMs (KVM) com baixíssimo overhead para mini-PCs e hardware reaproveitado ([ADR-001](docs/adr/001-incus-hypervisor.md)).
+* **Zero Exposição do Socket Root (`mhc-ctl`):** o daemon em Go media `/var/lib/incus/unix.socket` sob o usuário `mhc-orch`, validando identidade via malha self-hosted **Headscale**, cota de 2 labs simultâneos por membro, perfil restrito `mhc-sandbox-restricted` (`security.privileged=false`) e **TTL Reaper** ([ADR-003](docs/adr/003-mhc-ctl-headscale-proxy.md), [ADR-004](docs/adr/004-ephemeral-ttl-metadata.md)).
+* **Separação GitOps Público vs. Privado:** código aberto, ADRs e templates aqui em `MadeiraHackerSpace/infra`; inventário real, Ansible Vault e ACLs do Headscale isolados no cofre privado [`MadeiraHackerSpace/infra-private`](https://github.com/MadeiraHackerSpace/infra-private) protegido por `.githooks/pre-commit` e CI `vault-guard` ([ADR-002](docs/adr/002-gitops-public-private-split.md)).
+
+---
 
 ## Estrutura do Repositório
 
 ```text
 infra/
 ├── README.md
+├── CONTRIBUTING.md                   # Fluxo RFC -> ADR -> Issue -> TDD -> PR
 ├── docs/
-│   ├── MHC_INFRA_CONTEXT.md          # Fonte única de verdade (arquitetura e decisões)
-│   └── ARCHITECTURE.md               # Diagramas de rede, VLANs e modelo de ameaças
+│   ├── architecture/
+│   │   └── index.html                # Diagrama interativo HTML5 + SVG + Canvas
+│   ├── adr/                          # Architecture Decision Records (ADR-001 a ADR-004)
+│   ├── ARCHITECTURE.md               # Topologia de rede e isolamento
+│   ├── DEVSECOPS.md                  # Modelo de ameaças (STRIDE) e gates de CI
+│   ├── CONTRACTS_AND_TDD.md          # Clean Architecture, contratos REST/CLI e TDD
+│   └── MHC_INFRA_CONTEXT.md          # Contexto unificado e histórico de engenharia
 ├── ansible/
 │   ├── ansible.cfg
-│   ├── inventory/hosts.yml           # Exemplo/template de inventário público
-│   ├── group_vars/all.yml            # Variáveis globais (pools ZFS, bridges, cotas)
+│   ├── inventory/hosts.yml           # Template público (sem IPs reais)
+│   ├── group_vars/all.yml            # Variáveis globais (bridges, cotas, perfis)
 │   └── playbooks/
-│       ├── 01-bootstrap-debian.yml   # Hardening base, SSH, Tailscale, firewall
-│       ├── 02-setup-incus.yml        # Instalação Incus, storage pools, networks e profiles
-│       └── 03-deploy-mhc-ctl.yml     # Build/deploy do daemon Go e unit systemd
+│       ├── 01-bootstrap-debian.yml   # Hardening base, SSH, fail2ban, nftables
+│       ├── 02-setup-incus.yml        # Incus, bridge incusbr-labs, nftables e profiles
+│       └── 03-deploy-mhc-ctl.yml     # Deploy do daemon Go e unit systemd hardened
 └── orchestrator/                     # Projeto Go (mhc-ctl & mhc-orchestrator)
     ├── go.mod
-    ├── go.sum
     ├── cmd/mhc-ctl/main.go
     ├── internal/
-    │   ├── config/config.go
-    │   ├── incusclient/
-    │   ├── reaper/ttl_reaper.go
-    │   └── api/
+    │   ├── api/                      # Endpoints REST v1 + Middleware Headscale
+    │   ├── config/                   # Políticas, cotas e templates permitidos
+    │   ├── incusclient/              # SafeManager + porta InstanceClient (mock TDD)
+    │   └── reaper/                   # Worker TTL Reaper (5m)
     └── deploy/mhc-orchestrator.service
 ```
 
-## Desenvolvimento Local (`orchestrator/`)
+---
+
+## Desenvolvimento e Testes Locais (`orchestrator/`)
 
 ```bash
 cd orchestrator
-go test ./...
+go test -v -race ./...
+go vet ./...
 go build ./cmd/mhc-ctl
 ```
 
-## Documentação
+---
 
-- [Contexto e Arquitetura (`docs/MHC_INFRA_CONTEXT.md`)](docs/MHC_INFRA_CONTEXT.md)
-- [Arquitetura de Rede e Modelo de Ameaças (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+## Governança e Participação
+
+* **Roadmap Público:** [MHC Infra Roadmap (GitHub Projects)](https://github.com/orgs/MadeiraHackerSpace/projects/1)
+* **Debates e RFCs:** [GitHub Discussions](https://github.com/MadeiraHackerSpace/infra/discussions)
+* **Guia de Contribuição:** [CONTRIBUTING.md](CONTRIBUTING.md)
+* **Documentação Técnica:** [ADRs](docs/adr/README.md) · [DevSecOps](docs/DEVSECOPS.md) · [Contratos & TDD](docs/CONTRACTS_AND_TDD.md)
