@@ -4,7 +4,32 @@
   become: true
 
   tasks:
-    - name: Instalar repositório e pacote Incus (Zabbly stable)
+    - name: Garantir diretório de keyrings APT
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Baixar chave GPG oficial do repositório Zabbly Incus
+      ansible.builtin.get_url:
+        url: https://pkgs.zabbly.com/key.asc
+        dest: /etc/apt/keyrings/zabbly.asc
+        mode: "0644"
+
+    - name: Configurar repositório APT Zabbly Incus stable
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/zabbly-incus-stable.sources
+        mode: "0644"
+        content: |
+          Enabled: yes
+          Types: deb
+          URIs: https://pkgs.zabbly.com/incus/stable
+          Suites: {{ ansible_distribution_release }}
+          Components: main
+          Architectures: {{ 'amd64' if ansible_architecture == 'x86_64' else ansible_architecture }}
+          Signed-By: /etc/apt/keyrings/zabbly.asc
+
+    - name: Instalar pacotes Incus (Zabbly stable)
       ansible.builtin.apt:
         name:
           - incus
@@ -17,6 +42,13 @@
         name: incus
         enabled: true
         state: started
+
+    - name: Garantir storage pool padrão no Incus
+      ansible.builtin.command:
+        cmd: incus storage create {{ incus_storage_pool }} {{ incus_storage_driver }}
+      register: pool_create
+      failed_when: pool_create.rc != 0 and 'already exists' not in pool_create.stderr
+      changed_when: pool_create.rc == 0
 
     - name: Criar bridge isolada incusbr-labs
       ansible.builtin.command:
@@ -62,6 +94,16 @@
         - { key: "limits.memory", value: "{{ incus_restricted_memory }}" }
       changed_when: false
 
+    - name: Associar disco root com cota rígida ao profile restrito
+      ansible.builtin.command:
+        cmd: >
+          incus profile device add {{ incus_restricted_profile }} root disk
+          path=/ pool={{ incus_storage_pool }} size={{ incus_restricted_disk }}
+          --project {{ incus_labs_project }}
+      register: root_disk_add
+      failed_when: root_disk_add.rc != 0 and 'already exists' not in root_disk_add.stderr
+      changed_when: root_disk_add.rc == 0
+
     - name: Associar bridge incusbr-labs ao profile restrito
       ansible.builtin.command:
         cmd: >
@@ -72,7 +114,21 @@
       failed_when: nic_add.rc != 0 and 'already exists' not in nic_add.stderr
       changed_when: nic_add.rc == 0
 
-    - name: Configurar isolamento nftables bloqueando acesso de incusbr-labs à LAN administrativa
+    - name: Garantir diretório /etc/nftables.d
+      ansible.builtin.file:
+        path: /etc/nftables.d
+        state: directory
+        mode: "0750"
+
+    - name: Garantir inclusão de /etc/nftables.d/*.nft em /etc/nftables.conf
+      ansible.builtin.lineinfile:
+        path: /etc/nftables.conf
+        line: 'include "/etc/nftables.d/*.nft"'
+        create: true
+        mode: "0640"
+      notify: Recarregar nftables
+
+    - name: Configurar isolamento nftables bloqueando acesso de incusbr-labs à LAN e Headscale
       ansible.builtin.copy:
         dest: /etc/nftables.d/mhc-labs-isolation.nft
         mode: "0640"
@@ -80,10 +136,19 @@
           table inet mhc_labs_isolation {
             chain forward {
               type filter hook forward priority filter - 10; policy accept;
+              iifname "{{ incus_labs_bridge }}" oifname "{{ incus_headscale_iface }}" drop
               iifname "{{ incus_labs_bridge }}" oifname != "{{ incus_labs_bridge }}" ip daddr { {{ mhc_admin_lan_cidrs | join(', ') }} } drop
             }
           }
       notify: Recarregar nftables
+
+    - name: Aplicar handlers pendentes antes da validação final
+      ansible.builtin.meta: flush_handlers
+
+    - name: Validar carregamento ativo da tabela nftables mhc_labs_isolation
+      ansible.builtin.command:
+        cmd: nft list table inet mhc_labs_isolation
+      changed_when: false
 
   handlers:
     - name: Recarregar nftables

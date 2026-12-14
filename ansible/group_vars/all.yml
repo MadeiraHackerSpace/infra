@@ -18,11 +18,14 @@ incus_restricted_cpu: "2"
 incus_restricted_memory: "2GiB"
 incus_restricted_disk: "10GiB"
 
-# Sub-redes administrativas do clube que os labs NUNCA devem alcançar
+# Sub-redes administrativas e malha Headscale (CGNAT) que os labs NUNCA devem alcançar
 mhc_admin_lan_cidrs:
   - "192.168.0.0/16"
   - "10.0.0.0/8"
   - "172.16.0.0/12"
+  - "100.64.0.0/10"
+
+incus_headscale_iface: "tailscale0"
 
 mhc_orch_user: "mhc-orch"
 mhc_orch_listen_addr: "127.0.0.1:8090"
