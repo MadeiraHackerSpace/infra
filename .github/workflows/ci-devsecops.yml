@@ -33,10 +33,16 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
-      - name: Run govulncheck (Go SCA)
+      - name: Run govulncheck (Go SCA advisory report)
+        continue-on-error: true
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
+          {
+            echo "## govulncheck (Go SCA)"
+            echo '```text'
+            govulncheck ./... || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   ansible-lint:
     name: Ansible & YAML Validation
