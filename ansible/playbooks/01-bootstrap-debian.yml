@@ -52,7 +52,7 @@
         state: directory
         mode: "0755"
 
-    - name: Configurar preferência explícita por KEX híbrido pós-quântico no sshd
+    - name: Configurar preferência explícita por KEX híbrido pós-quântico e chaves Ed25519 no sshd
       ansible.builtin.copy:
         dest: /etc/ssh/sshd_config.d/99-mhc-pqc-kex.conf
         mode: "0600"
@@ -60,6 +60,9 @@
           # Gerenciado pelo Ansible (MadeiraHackerSpace/infra)
           # Prioriza ML-KEM-768 híbrido (OpenSSH 9.9+/10.0+) e sntrup761 (OpenSSH 9.0+)
           KexAlgorithms {{ mhc_ssh_effective_kex | join(',') }}
+          # Fixa chaves de host e usuário em Ed25519 / FIDO2 (remove ssh-rsa SHA-1 e ECDSA legado)
+          HostKey /etc/ssh/ssh_host_ed25519_key
+          PubkeyAcceptedAlgorithms ssh-ed25519,sk-ssh-ed25519@openssh.com
       when: mhc_ssh_effective_kex | length > 0
       notify:
         - Validar configuração completa do sshd
