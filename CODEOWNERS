@@ -1,3 +1,6 @@
-applicationsets @marcpires
-.github/ @marcpires @EstevesDouglas
-applicationset.yaml @marcpires @EstevesDouglas
+# Mantenedores oficiais do MadeiraHackerSpace/infra
+* @mendsec
+.github/ @mendsec
+ansible/ @mendsec
+orchestrator/ @mendsec
+docs/ @mendsec
