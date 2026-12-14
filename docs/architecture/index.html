@@ -4,31 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual Interativa</title>
+  <title>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual</title>
   <style>
     :root {
-      --bg-light: #f6f8fa;
-      --bg-dark: #0b0f17;
+      --bg-light: #f4f6fb;
+      --bg-dark: #060911;
       --surface-light: #ffffff;
-      --surface-dark: #131a26;
-      --surface-alt-light: #eef2f7;
-      --surface-alt-dark: #1b2434;
-      --border-light: #d0d7de;
-      --border-dark: #283548;
-      --text-light: #1f2328;
-      --text-dark: #e6edf3;
-      --muted-light: #59636e;
-      --muted-dark: #8b98a9;
+      --surface-dark: #0d1320;
+      --surface-alt-light: #eef2f8;
+      --surface-alt-dark: #121b2d;
+      --border-light: rgba(15, 23, 42, 0.12);
+      --border-dark: rgba(148, 163, 184, 0.16);
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
 
-      --accent-light: #0969da;
+      --accent-light: #0284c7;
       --accent-dark: #38bdf8;
-      --ok-light: #1a7f37;
+      --ok-light: #16a34a;
       --ok-dark: #34d399;
-      --warn-light: #9a6700;
+      --warn-light: #d97706;
       --warn-dark: #fbbf24;
-      --danger-light: #cf222e;
+      --danger-light: #dc2626;
       --danger-dark: #f87171;
-      --purple-light: #8250df;
+      --purple-light: #7c3aed;
       --purple-dark: #a78bfa;
 
       --bg: var(--bg-light);
@@ -73,26 +73,45 @@
 
       color-scheme: light dark;
       accent-color: var(--accent);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
+        radial-gradient(circle at 85% 30%, color-mix(in srgb, var(--purple) 10%, transparent), transparent 45%);
+    }
+
+    /* Subtle technical grid backdrop */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 15%, #000 35%, transparent 100%);
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 0.9rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -103,12 +122,12 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.8rem;
     }
 
     .brand-badge {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--purple));
       display: grid;
@@ -116,64 +135,179 @@
       color: #fff;
       font-weight: 800;
       font-size: 0.9rem;
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
     }
 
     .brand p {
       margin: 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
     nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       align-items: center;
     }
 
     nav a, button {
       font: inherit;
-      font-size: 0.85rem;
-      padding: 0.42rem 0.75rem;
-      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 0.42rem 0.78rem;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
       color: var(--text);
       text-decoration: none;
       cursor: pointer;
-      transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     nav a:hover, button:hover {
       border-color: var(--accent);
+      transform: translateY(-1px);
     }
 
     button.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--purple) 65%, var(--accent)));
       color: #fff;
-      border-color: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
     main {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 1.5rem;
+      padding: 1.75rem 1.5rem 3.5rem;
       display: grid;
       gap: 1.75rem;
     }
 
+    .hero {
+      padding: 1.4rem 0 0.4rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: fit-content;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 78ch;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Spotlight Bento Cards */
     .card {
-      background: var(--surface);
+      position: relative;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.4rem;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      border-radius: 16px;
+      padding: 1.45rem;
+      overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 45%);
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.in-view {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .live-dot {
+        animation: livePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+    }
+
+    @keyframes livePing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .kpi {
+      background: color-mix(in srgb, var(--surface-alt) 85%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .kpi .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi .value {
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      letter-spacing: -0.02em;
     }
 
     .section-head {
@@ -182,107 +316,100 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 1rem;
-      margin-bottom: 1rem;
+      margin-bottom: 1.1rem;
     }
 
-    .section-head h2 {
-      margin: 0 0 0.25rem 0;
-      font-size: 1.2rem;
+    .section-head h3 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.16rem;
+      letter-spacing: -0.015em;
     }
 
     .section-head p {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 0.9rem;
-    }
-
-    .kpi {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem 1rem;
-    }
-
-    .kpi .label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .kpi .value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-top: 0.2rem;
+      gap: 0.45rem;
     }
 
     .svg-wrap {
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--surface-alt);
-      padding: 0.75rem;
+      padding: 0.9rem;
     }
 
     svg.arch-svg {
       width: 100%;
-      min-width: 860px;
+      min-width: 880px;
       height: auto;
       display: block;
     }
 
     .flow-line {
       fill: none;
-      stroke-width: 2.8;
-      stroke-dasharray: 8 6;
+      stroke-width: 2.6;
+      stroke-dasharray: 8 7;
+      opacity: 0.92;
+    }
+
+    .node-box {
+      transition: transform 0.25s ease, filter 0.25s ease;
     }
 
     @media (prefers-reduced-motion: no-preference) {
       .flow-animated {
-        animation: dashMove 1.4s linear infinite;
+        animation: dashMove 1.25s linear infinite;
       }
       .pulse-node {
-        animation: nodePulse 2.4s ease-in-out infinite;
+        animation: nodePulse 2.6s ease-in-out infinite;
+      }
+      .packet-dot {
+        offset-rotate: 0deg;
+        animation: packetTravel 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
     }
 
     .paused .flow-animated,
-    .paused .pulse-node {
+    .paused .pulse-node,
+    .paused .packet-dot,
+    .paused .live-dot {
       animation-play-state: paused !important;
     }
 
     @keyframes dashMove {
-      to { stroke-dashoffset: -28; }
+      to { stroke-dashoffset: -30; }
     }
 
     @keyframes nodePulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
+      50% { opacity: 0.72; }
+    }
+
+    @keyframes packetTravel {
+      0% { offset-distance: 0%; opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
     }
 
     .status-banner {
-      margin-top: 0.9rem;
-      padding: 0.75rem 1rem;
-      border-radius: 10px;
+      margin-top: 0.95rem;
+      padding: 0.8rem 1rem;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
     }
 
     .dot {
@@ -294,34 +421,76 @@
 
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
       gap: 1.25rem;
     }
 
     canvas {
       width: 100%;
-      max-height: 310px;
+      max-height: 295px;
       display: block;
+    }
+
+    /* Terminal demo */
+    .terminal {
+      background: #070b13;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.9rem;
+      background: #0e1525;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      color: #94a3b8;
+      font-size: 0.76rem;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .term-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .term-body {
+      padding: 1rem;
+      min-height: 175px;
+      white-space: pre-wrap;
+      line-height: 1.5;
     }
 
     .ttl-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.8rem;
       margin-top: 1rem;
     }
 
     .ttl-step {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem;
+      border-radius: 11px;
+      padding: 0.9rem;
       background: var(--surface-alt);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .ttl-step.active-step {
       border-color: var(--accent);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 18%, transparent);
     }
 
     .adr-grid {
@@ -332,7 +501,7 @@
 
     .adr-card {
       text-align: left;
-      padding: 1rem;
+      padding: 1.05rem;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -341,25 +510,36 @@
     }
 
     .adr-tag {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--purple);
+      letter-spacing: 0.02em;
+    }
+
+    .gate-pill {
+      font-size: 0.76rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ok);
+      font-weight: 600;
     }
 
     dialog {
       max-width: 560px;
       width: calc(100% - 2rem);
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 1.4rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
     }
 
     code {
@@ -373,50 +553,61 @@
   </style>
 </head>
 <body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
   <header>
     <div class="brand">
       <div class="brand-badge">MHC</div>
       <div>
-        <h1>MHC-INFRA &amp; MHC-CTL — Arquitetura Visual</h1>
-        <p>Madeira Hacker Club · Incus + Ansible + Headscale + Go Orchestrator (Zero código antes da arquitetura)</p>
+        <h1>MHC-INFRA &amp; MHC-CTL</h1>
+        <p>Madeira Hacker Club · Incus + Ansible + Headscale + Go</p>
       </div>
     </div>
-    <nav aria-label="Navegação de seções">
+    <nav aria-label="Navegação">
       <a href="#topologia">Topologia</a>
-      <a href="#hypervisors">Hypervisors</a>
-      <a href="#ciclo-ttl">Ciclo TTL</a>
-      <a href="#devsecops">DevSecOps</a>
-      <a href="#gitops-adr">GitOps &amp; ADRs</a>
+      <a href="#hypervisors">Métricas</a>
+      <a href="#cli-sim">CLI &amp; TTL</a>
+      <a href="#gitops-adr">ADRs</a>
       <button id="toggleMotionBtn" type="button">Pausar Animações</button>
     </nav>
   </header>
 
   <main>
-    <section class="kpi-grid" aria-label="Indicadores da arquitetura">
-      <div class="kpi">
-        <div class="label">Motor de Labs</div>
+    <section class="hero reveal in-view">
+      <span class="pill"><span class="live-dot"></span> Arquitetura Viva · Issue #1 &amp; #2 Concluídas</span>
+      <h2>Orquestração Segura de Labs Efêmeros para Hackerspaces</h2>
+      <p>
+        Visão interativa da infraestrutura GitOps do Madeira Hacker Club: malha VPN self-hosted via
+        <strong>Headscale</strong> (<code>juanfont/headscale</code>), proxy de políticas em Go (<code>mhc-ctl</code>),
+        isolamento em <strong>Incus</strong> e contenção de rede via <code>nftables</code>.
+      </p>
+    </section>
+
+    <section class="kpi-grid reveal" aria-label="Indicadores principais">
+      <div class="kpi card">
+        <div class="label">Hypervisor</div>
         <div class="value">Incus (LXC + KVM)</div>
       </div>
-      <div class="kpi">
-        <div class="label">Isolamento</div>
-        <div class="value">Project <code>mhc-labs</code></div>
+      <div class="kpi card">
+        <div class="label">Malha &amp; Identidade</div>
+        <div class="value">Headscale Mesh</div>
       </div>
-      <div class="kpi">
-        <div class="label">Cota por Membro</div>
+      <div class="kpi card">
+        <div class="label">Cota Efêmera</div>
         <div class="value">2 Labs · TTL ≤ 24h</div>
       </div>
-      <div class="kpi">
-        <div class="label">Exposição Socket</div>
+      <div class="kpi card">
+        <div class="label">Exposição Root Socket</div>
         <div class="value" style="color: var(--ok);">0% (Proxy Go)</div>
       </div>
     </section>
 
-    <!-- 1. TOPOLOGIA DE REDE E FLUXO -->
-    <section id="topologia" class="card">
+    <!-- 1. TOPOLOGIA ANIMADA -->
+    <section id="topologia" class="card reveal">
       <div class="section-head">
         <div>
-          <h2>1. Topologia de Rede, Isolamento e Fluxo de Requisições</h2>
-          <p>Selecione um cenário para visualizar o caminho do pacote e os controles de autodefesa digital.</p>
+          <h3>1. Topologia de Rede, Pacotes em Trânsito e Contenção</h3>
+          <p>Alterne entre cenários para observar o roteamento de pacotes e o bloqueio de movimentação lateral.</p>
         </div>
         <div class="controls" role="group" aria-label="Cenários de fluxo">
           <button type="button" class="scenario-btn active" data-scenario="provision">Provisionar Lab</button>
@@ -428,6 +619,13 @@
       <div class="svg-wrap" id="svgContainer">
         <svg class="arch-svg" viewBox="0 0 1000 390" role="img" aria-label="Diagrama animado da arquitetura MHC-INFRA">
           <defs>
+            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
             <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
             </marker>
@@ -439,137 +637,168 @@
             </marker>
           </defs>
 
-          <!-- Host Container -->
+          <!-- Host Debian -->
           <rect x="245" y="18" width="735" height="354" rx="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
-          <text x="265" y="44" fill="var(--muted)" font-size="13" font-weight="700">HOST DEBIAN BARE-METAL (nodes_lab)</text>
+          <text x="265" y="44" fill="var(--muted)" font-size="12.5" font-weight="700">HOST DEBIAN BARE-METAL (nodes_lab · systemd hardened)</text>
 
           <!-- Membro MHC -->
-          <rect x="20" y="130" width="175" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
-          <text x="107" y="162" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Membro MHC</text>
-          <text x="107" y="184" text-anchor="middle" fill="var(--muted)" font-size="11.5">Headscale Mesh VPN</text>
-          <text x="107" y="203" text-anchor="middle" fill="var(--accent)" font-size="11">juanfont/headscale</text>
+          <g class="node-box">
+            <rect x="20" y="130" width="175" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+            <text x="107" y="162" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Membro MHC</text>
+            <text x="107" y="184" text-anchor="middle" fill="var(--muted)" font-size="11.5">Headscale Mesh VPN</text>
+            <text x="107" y="203" text-anchor="middle" fill="var(--accent)" font-size="11">juanfont/headscale</text>
+          </g>
 
           <!-- mhc-orchestrator -->
-          <rect x="275" y="118" width="215" height="130" rx="12" fill="var(--surface-alt)" stroke="var(--purple)" stroke-width="2" />
-          <text x="382" y="146" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">mhc-orchestrator</text>
-          <text x="382" y="167" text-anchor="middle" fill="var(--muted)" font-size="11.5">127.0.0.1:8090 · user: mhc-orch</text>
-          <text x="382" y="189" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Valida Template &amp; Cota</text>
-          <text x="382" y="207" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Injeta TTL &amp; Profile</text>
-          <text x="382" y="226" text-anchor="middle" fill="var(--purple)" font-size="11">TTL Reaper (Goroutine 5m)</text>
+          <g class="node-box">
+            <rect x="275" y="118" width="215" height="130" rx="12" fill="var(--surface-alt)" stroke="var(--purple)" stroke-width="2" />
+            <text x="382" y="146" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">mhc-orchestrator</text>
+            <text x="382" y="167" text-anchor="middle" fill="var(--muted)" font-size="11">127.0.0.1:8090 · mhc-orch</text>
+            <text x="382" y="189" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Valida Template &amp; Cota</text>
+            <text x="382" y="207" text-anchor="middle" fill="var(--ok)" font-size="11">✓ Injeta TTL &amp; Profile</text>
+            <text x="382" y="226" text-anchor="middle" fill="var(--purple)" font-size="11">TTL Reaper (Goroutine 5m)</text>
+          </g>
 
           <!-- Incus Daemon -->
-          <rect x="550" y="72" width="195" height="225" rx="12" fill="var(--surface-alt)" stroke="var(--ok)" stroke-width="2" />
-          <text x="647" y="98" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Incus Daemon</text>
-          <text x="647" y="116" text-anchor="middle" fill="var(--muted)" font-size="10.5">/var/lib/incus/unix.socket</text>
+          <g class="node-box">
+            <rect x="550" y="72" width="195" height="225" rx="12" fill="var(--surface-alt)" stroke="var(--ok)" stroke-width="2" />
+            <text x="647" y="98" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">Incus Daemon</text>
+            <text x="647" y="116" text-anchor="middle" fill="var(--muted)" font-size="10.5">/var/lib/incus/unix.socket</text>
 
-          <!-- Project default -->
-          <rect x="568" y="132" width="160" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
-          <text x="648" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: default</text>
-          <text x="648" y="174" text-anchor="middle" fill="var(--muted)" font-size="10.5">Infra fixa (Ansible only)</text>
+            <rect x="568" y="132" width="160" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+            <text x="648" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: default</text>
+            <text x="648" y="174" text-anchor="middle" fill="var(--muted)" font-size="10.5">Infra fixa (Ansible only)</text>
 
-          <!-- Project mhc-labs -->
-          <rect x="568" y="204" width="160" height="76" rx="8" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8" class="pulse-node" />
-          <text x="648" y="227" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: mhc-labs</text>
-          <text x="648" y="245" text-anchor="middle" fill="var(--ok)" font-size="10.5">mhc-sandbox-restricted</text>
-          <text x="648" y="262" text-anchor="middle" fill="var(--muted)" font-size="10">privileged=false · 2CPU/2G</text>
+            <rect x="568" y="204" width="160" height="76" rx="8" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8" class="pulse-node" />
+            <text x="648" y="227" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Project: mhc-labs</text>
+            <text x="648" y="245" text-anchor="middle" fill="var(--ok)" font-size="10.5">mhc-sandbox-restricted</text>
+            <text x="648" y="262" text-anchor="middle" fill="var(--muted)" font-size="10">privileged=false · 2CPU/2G</text>
+          </g>
 
           <!-- Bridge & nftables -->
-          <rect x="790" y="75" width="168" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
-          <text x="874" y="104" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">incusbr-labs</text>
-          <text x="874" y="124" text-anchor="middle" fill="var(--muted)" font-size="11">10.130.0.0/24 (NAT)</text>
-          <text x="874" y="145" text-anchor="middle" fill="var(--ok)" font-size="11">Internet Saída ✓</text>
+          <g class="node-box">
+            <rect x="790" y="75" width="168" height="105" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+            <text x="874" y="104" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">incusbr-labs</text>
+            <text x="874" y="124" text-anchor="middle" fill="var(--muted)" font-size="11">10.130.0.0/24 (NAT)</text>
+            <text x="874" y="145" text-anchor="middle" fill="var(--ok)" font-size="11">Internet Saída ✓</text>
 
-          <rect x="790" y="218" width="168" height="115" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="2" />
-          <text x="874" y="245" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="700">LAN Admin MHC</text>
-          <text x="874" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">192.168/16 · 10/8 · 172.16/12</text>
-          <text x="874" y="294" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="700">nftables: DROP ✕</text>
+            <rect x="790" y="218" width="168" height="115" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="2" />
+            <text x="874" y="245" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="700">LAN Admin MHC</text>
+            <text x="874" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">192.168/16 · 10/8 · 172.16/12</text>
+            <text x="874" y="294" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="700">nftables: DROP ✕</text>
+          </g>
 
-          <!-- Fluxos -->
+          <!-- Fluxos SVG -->
           <path id="flowUserToOrch" class="flow-line flow-animated" d="M 195 182 L 272 182" stroke="var(--accent)" marker-end="url(#arrowAccent)" />
           <path id="flowOrchToIncus" class="flow-line flow-animated" d="M 490 182 L 547 182" stroke="var(--ok)" marker-end="url(#arrowOk)" />
           <path id="flowLabsToBridge" class="flow-line flow-animated" d="M 728 242 L 760 242 L 760 128 L 787 128" stroke="var(--accent)" marker-end="url(#arrowAccent)" />
           <path id="flowBridgeToLan" class="flow-line" d="M 874 180 L 874 215" stroke="var(--danger)" marker-end="url(#arrowDanger)" />
+
+          <!-- Partículas Luminosas -->
+          <circle r="4.5" fill="var(--accent)" filter="url(#glow)" class="packet-dot" style="offset-path: path('M 195 182 L 272 182');" />
+          <circle r="4.5" fill="var(--ok)" filter="url(#glow)" class="packet-dot" style="offset-path: path('M 490 182 L 547 182'); animation-delay: 0.6s;" />
+          <circle r="4.5" fill="var(--accent)" filter="url(#glow)" class="packet-dot" style="offset-path: path('M 728 242 L 760 242 L 760 128 L 787 128'); animation-delay: 1.1s;" />
         </svg>
       </div>
 
       <div class="status-banner" id="scenarioBanner">
         <span class="dot" style="background: var(--accent);"></span>
-        <span id="scenarioText"><strong>Fluxo Provisionar Lab:</strong> O membro autentica via Tailscale; o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.</span>
+        <span id="scenarioText"><strong>Fluxo Provisionar Lab:</strong> O membro autentica via malha <strong>Headscale</strong> (<code>juanfont/headscale</code>); o <code>mhc-orchestrator</code> valida cota/template e cria a instância apenas dentro de <code>mhc-labs</code> com perfil restrito.</span>
       </div>
     </section>
 
-    <!-- 2. COMPARATIVO HYPERVISORS + RADAR DEVSECOPS -->
+    <!-- 2. GRÁFICOS ANIMADOS -->
     <section id="hypervisors" class="two-col">
-      <div class="card">
+      <div class="card reveal">
         <div class="section-head">
           <div>
-            <h2>2. Comparativo Técnico de Hypervisors</h2>
-            <p>Pontuação arquitetural (0–100) para hardware reaproveitado / mini-PCs do MHC.</p>
+            <h3>2. Comparativo Técnico de Hypervisors</h3>
+            <p>Pontuação arquitetural (0–100) para mini-PCs e hardware reaproveitado.</p>
           </div>
         </div>
         <canvas id="hypervisorChart" width="520" height="290" aria-label="Gráfico comparativo Incus vs Proxmox vs ZSvirt"></canvas>
       </div>
 
-      <div id="devsecops" class="card">
+      <div id="devsecops" class="card reveal">
         <div class="section-head">
           <div>
-            <h2>3. Redução de Superfície de Ataque (DevSecOps)</h2>
-            <p>Impacto das camadas de proteção comparando acesso direto vs proxy <code>mhc-ctl</code> (<a href="../DEVSECOPS.md" style="color:var(--accent);">docs/DEVSECOPS.md</a>).</p>
+            <h3>3. Redução de Superfície de Ataque (DevSecOps)</h3>
+            <p>Impacto dos controles descritos em <a href="../DEVSECOPS.md" style="color:var(--accent);">docs/DEVSECOPS.md</a>.</p>
           </div>
         </div>
         <canvas id="securityChart" width="520" height="290" aria-label="Gráfico de redução de risco DevSecOps"></canvas>
         <div style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem;" aria-label="Gates obrigatórios de CI">
-          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ gitleaks</span>
-          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ go test -race</span>
-          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ gosec</span>
-          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ govulncheck</span>
-          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ ansible-lint</span>
+          <span class="gate-pill">✓ gitleaks</span>
+          <span class="gate-pill">✓ go test -race</span>
+          <span class="gate-pill">✓ gosec</span>
+          <span class="gate-pill">✓ govulncheck</span>
+          <span class="gate-pill">✓ ansible-lint</span>
         </div>
       </div>
     </section>
 
-    <!-- 4. CICLO DE VIDA TTL -->
-    <section id="ciclo-ttl" class="card">
-      <div class="section-head">
-        <div>
-          <h2>4. Ciclo de Vida Efêmero e Simulador de Políticas</h2>
-          <p>Sem banco de dados externo na v1: o estado reside nos metadados <code>user.mhc.*</code> do Incus.</p>
+    <!-- 3. TERMINAL CLI + CICLO TTL -->
+    <section id="cli-sim" class="two-col">
+      <div class="card reveal">
+        <div class="section-head">
+          <div>
+            <h3>4. Simulação CLI (<code>mhc-ctl</code>)</h3>
+            <p>Fluxo esperado para membros autenticados na malha Headscale.</p>
+          </div>
+          <button type="button" id="replayCliBtn">Reexecutar Comando</button>
         </div>
-        <div class="controls">
-          <button type="button" id="simStepBtn">Avançar Estado TTL</button>
+        <div class="terminal" aria-live="polite">
+          <div class="term-bar">
+            <div class="term-dots">
+              <span style="background:#ef4444;"></span>
+              <span style="background:#f59e0b;"></span>
+              <span style="background:#10b981;"></span>
+            </div>
+            <span>mhc-ctl · zsh</span>
+          </div>
+          <div class="term-body" id="termOutput"></div>
         </div>
       </div>
 
-      <div class="ttl-grid" id="ttlSteps">
-        <div class="ttl-step active-step">
-          <strong>1. Request</strong>
-          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Header <code>Tailscale-User-Login</code> + template permitido.</p>
+      <div class="card reveal">
+        <div class="section-head">
+          <div>
+            <h3>5. Máquina de Estados do TTL Efêmero</h3>
+            <p>Estado armazenado nos metadados <code>user.mhc.*</code> do Incus (ADR-004).</p>
+          </div>
+          <button type="button" id="simStepBtn">Avançar Estado</button>
         </div>
-        <div class="ttl-step">
-          <strong>2. Policy Gate</strong>
-          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Cota &lt; 2 labs e TTL limitado entre 1h e 24h.</p>
-        </div>
-        <div class="ttl-step">
-          <strong>3. Running</strong>
-          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Instância isolada em <code>mhc-labs</code> + <code>incusbr-labs</code>.</p>
-        </div>
-        <div class="ttl-step">
-          <strong>4. Reaper (5m)</strong>
-          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);">Varre <code>user.mhc.expires_at</code> vencidos.</p>
-        </div>
-        <div class="ttl-step">
-          <strong>5. Destroyed</strong>
-          <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--muted);"><code>Stop(force)</code> + <code>Delete</code> liberando cota.</p>
+        <div class="ttl-grid" id="ttlSteps">
+          <div class="ttl-step active-step">
+            <strong>1. Request</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Identidade Headscale + template permitido.</p>
+          </div>
+          <div class="ttl-step">
+            <strong>2. Policy Gate</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Cota &lt; 2 labs e TTL entre 1h e 24h.</p>
+          </div>
+          <div class="ttl-step">
+            <strong>3. Running</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Isolado em <code>mhc-labs</code> + <code>incusbr-labs</code>.</p>
+          </div>
+          <div class="ttl-step">
+            <strong>4. Reaper (5m)</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Varre <code>user.mhc.expires_at</code>.</p>
+          </div>
+          <div class="ttl-step">
+            <strong>5. Destroyed</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);"><code>Stop</code> + <code>Delete</code> liberando cota.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. GITOPS & ADRs -->
-    <section id="gitops-adr" class="card">
+    <!-- 4. GITOPS & ADRs -->
+    <section id="gitops-adr" class="card reveal">
       <div class="section-head">
         <div>
-          <h2>5. Separação GitOps &amp; ADRs Formalizados (Issue #1)</h2>
-          <p>Clique em um ADR para inspecionar a decisão aceita e acessar o documento completo em <code>docs/adr/</code>.</p>
+          <h3>6. Separação GitOps &amp; ADRs Formalizados (Issue #1)</h3>
+          <p>Clique em qualquer card para abrir a decisão arquitetural completa em <code>docs/adr/</code>.</p>
         </div>
       </div>
 
@@ -601,23 +830,48 @@
   <dialog id="adrDialog">
     <h3 id="adrTitle" style="margin-top:0;"></h3>
     <p id="adrBody" style="color:var(--muted);"></p>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:0.75rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;gap:0.75rem;">
       <a id="adrDocLink" href="../adr/README.md" style="color:var(--accent);font-size:0.88rem;">Abrir documento ADR completo →</a>
       <button type="button" id="closeAdrBtn">Fechar</button>
     </div>
   </dialog>
 
   <script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motionBtn = document.getElementById('toggleMotionBtn');
     const svgContainer = document.getElementById('svgContainer');
     let paused = false;
 
     motionBtn.addEventListener('click', () => {
       paused = !paused;
+      document.body.classList.toggle('paused', paused);
       svgContainer.classList.toggle('paused', paused);
       motionBtn.textContent = paused ? 'Retomar Animações' : 'Pausar Animações';
     });
 
+    // Spotlight cursor tracking on cards
+    if (!reducedMotion) {
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    // Scroll reveal with IntersectionObserver
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Cenários SVG
     const scenarios = {
       provision: {
         color: 'var(--accent)',
@@ -645,8 +899,23 @@
       });
     });
 
-    // Gráfico 1: Hypervisors
-    function drawHypervisorChart() {
+    // Animated Charts
+    function animateValue(duration, onFrame) {
+      if (reducedMotion || paused) {
+        onFrame(1);
+        return;
+      }
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        onFrame(eased);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function drawHypervisorChart(progress = 1) {
       const canvas = document.getElementById('hypervisorChart');
       const ctx = canvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
@@ -657,9 +926,9 @@
       ctx.clearRect(0, 0, w, h);
 
       const style = getComputedStyle(document.documentElement);
-      const textCol = style.getPropertyValue('--text').trim() || '#e6edf3';
-      const mutedCol = style.getPropertyValue('--muted').trim() || '#8b98a9';
-      const gridCol = style.getPropertyValue('--border').trim() || '#283548';
+      const textCol = style.getPropertyValue('--text').trim() || '#f1f5f9';
+      const mutedCol = style.getPropertyValue('--muted').trim() || '#94a3b8';
+      const gridCol = style.getPropertyValue('--border').trim() || 'rgba(148,163,184,0.2)';
 
       const metrics = ['Baixo Overhead', 'LXC Nativo', 'API/SDK Go', 'Mini-PC Fit'];
       const series = [
@@ -669,8 +938,6 @@
       ];
 
       const padL = 44, padT = 36, padB = 42, chartW = w - padL - 20, chartH = h - padT - padB;
-
-      // Legend
       let lx = padL;
       ctx.font = '12px system-ui';
       series.forEach(s => {
@@ -681,7 +948,6 @@
         lx += 105;
       });
 
-      // Grid
       ctx.strokeStyle = gridCol;
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
@@ -699,20 +965,21 @@
       metrics.forEach((m, gi) => {
         const gx = padL + gi * groupW + 14;
         series.forEach((s, si) => {
-          const val = s.vals[gi];
+          const val = s.vals[gi] * progress;
           const bh = (val / 100) * chartH;
           const bx = gx + si * (barW + 5);
           const by = padT + chartH - bh;
           ctx.fillStyle = s.color;
-          ctx.fillRect(bx, by, barW, bh);
+          ctx.beginPath();
+          ctx.roundRect(bx, by, barW, bh, [4, 4, 0, 0]);
+          ctx.fill();
         });
         ctx.fillStyle = textCol;
         ctx.fillText(m, gx, h - 16);
       });
     }
 
-    // Gráfico 2: DevSecOps Risk Reduction
-    function drawSecurityChart() {
+    function drawSecurityChart(progress = 1) {
       const canvas = document.getElementById('securityChart');
       const ctx = canvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
@@ -723,8 +990,8 @@
       ctx.clearRect(0, 0, w, h);
 
       const style = getComputedStyle(document.documentElement);
-      const textCol = style.getPropertyValue('--text').trim() || '#e6edf3';
-      const gridCol = style.getPropertyValue('--border').trim() || '#283548';
+      const textCol = style.getPropertyValue('--text').trim() || '#f1f5f9';
+      const gridCol = style.getPropertyValue('--border').trim() || 'rgba(148,163,184,0.2)';
 
       const rows = [
         { label: 'Exposição Socket', before: 95, after: 5 },
@@ -744,10 +1011,7 @@
       ctx.fillStyle = textCol;
       ctx.fillText('Com mhc-ctl + nftables', 293, 20);
 
-      const startY = 48;
-      const rowH = 58;
-      const maxW = 330;
-
+      const startY = 48, rowH = 58, maxW = 330;
       rows.forEach((r, idx) => {
         const y = startY + idx * rowH;
         ctx.fillStyle = textCol;
@@ -756,20 +1020,67 @@
         ctx.strokeStyle = gridCol;
         ctx.strokeRect(140, y, maxW, 14);
         ctx.fillStyle = '#f87171';
-        ctx.fillRect(140, y, (r.before / 100) * maxW, 14);
+        ctx.fillRect(140, y, (r.before * progress / 100) * maxW, 14);
 
         ctx.strokeRect(140, y + 20, maxW, 14);
         ctx.fillStyle = '#34d399';
-        ctx.fillRect(140, y + 20, (r.after / 100) * maxW, 14);
+        ctx.fillRect(140, y + 20, (r.after * progress / 100) * maxW, 14);
       });
     }
 
-    drawHypervisorChart();
-    drawSecurityChart();
+    const chartObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateValue(850, (p) => {
+            if (entry.target.id === 'hypervisorChart') drawHypervisorChart(p);
+            if (entry.target.id === 'securityChart') drawSecurityChart(p);
+          });
+          chartObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.25 });
+
+    chartObserver.observe(document.getElementById('hypervisorChart'));
+    chartObserver.observe(document.getElementById('securityChart'));
+
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      drawHypervisorChart();
-      drawSecurityChart();
+      drawHypervisorChart(1);
+      drawSecurityChart(1);
     });
+
+    // CLI Typing Demo
+    const cliLines = [
+      '$ mhc-ctl lab create --owner mendsec --name ctf-web --template debian-13 --ttl 4',
+      '→ Autenticado via Headscale mesh (mhc-labs / mhc-sandbox-restricted)',
+      '{',
+      '  "name": "lab-mendsec-ctf-web",',
+      '  "owner": "mendsec",',
+      '  "status": "Running",',
+      '  "template": "debian-13",',
+      '  "expires_at": "2026-12-14T03:55:00Z"',
+      '}'
+    ];
+    let cliTimer = null;
+    function playCliDemo() {
+      if (cliTimer) clearInterval(cliTimer);
+      const out = document.getElementById('termOutput');
+      if (reducedMotion || paused) {
+        out.textContent = cliLines.join('\n');
+        return;
+      }
+      out.textContent = '';
+      let lineIdx = 0;
+      cliTimer = setInterval(() => {
+        if (lineIdx >= cliLines.length) {
+          clearInterval(cliTimer);
+          return;
+        }
+        out.textContent += (lineIdx > 0 ? '\n' : '') + cliLines[lineIdx];
+        lineIdx++;
+      }, 220);
+    }
+    playCliDemo();
+    document.getElementById('replayCliBtn').addEventListener('click', playCliDemo);
 
     // Simulador TTL
     let ttlIdx = 0;
