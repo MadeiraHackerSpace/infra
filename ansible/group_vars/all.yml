@@ -36,3 +36,9 @@ mhc_ctl_release_base_url: "https://github.com/MadeiraHackerSpace/infra/releases/
 mhc_ctl_binary_path: "/usr/local/bin/mhc-ctl"
 # Opcional: fixe os hashes SHA256 por arquitetura (amd64/arm64) para validação independente da release
 mhc_ctl_checksums: {}
+
+# Proxy reverso Caddy na malha Headscale (04-setup-headscale-proxy.yml)
+mhc_proxy_domain: "labs.mhc.internal"
+mhc_proxy_bind_ip: "127.0.0.1"
+mhc_proxy_tls_mode: "internal"
+mhc_proxy_auth_backend: "127.0.0.1:8091"

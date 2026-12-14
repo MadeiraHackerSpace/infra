@@ -61,9 +61,10 @@ infra/
 │   ├── inventory/hosts.yml           # Template público (sem IPs reais)
 │   ├── group_vars/all.yml            # Variáveis globais (bridges, cotas, perfis)
 │   └── playbooks/
-│       ├── 01-bootstrap-debian.yml   # Hardening base, SSH, fail2ban, nftables
+│       ├── 01-bootstrap-debian.yml   # Hardening base, SSH PQC, fail2ban, nftables
 │       ├── 02-setup-incus.yml        # Incus, bridge incusbr-labs, nftables e profiles
-│       └── 03-deploy-mhc-ctl.yml     # Deploy do daemon Go e unit systemd hardened
+│       ├── 03-deploy-mhc-ctl.yml     # Deploy do binário SemVer Go e unit systemd hardened
+│       └── 04-setup-headscale-proxy.yml # Proxy reverso Caddy TLS 1.3 + Headscale forward_auth
 └── orchestrator/                     # Projeto Go (mhc-ctl & mhc-orchestrator)
     ├── go.mod
     ├── cmd/mhc-ctl/main.go
