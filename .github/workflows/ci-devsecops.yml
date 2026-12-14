@@ -70,3 +70,22 @@ jobs:
         run: |
           docker run --rm -v "${PWD}:/repo" -w /repo zricethezav/gitleaks:latest \
             git --redact --verbose /repo
+
+  golangci-lint:
+    name: Go Lint (golangci-lint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "stable"
+          cache-dependency-path: orchestrator/go.sum
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          working-directory: orchestrator
+          version: latest

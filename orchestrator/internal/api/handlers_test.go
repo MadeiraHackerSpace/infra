@@ -55,9 +55,10 @@ func (s *stubClient) UpdateInstanceState(name string, state incusapi.InstanceSta
 	if !ok {
 		return errors.New("not found")
 	}
-	if state.Action == "start" {
+	switch state.Action {
+	case "start":
 		inst.Status = "Running"
-	} else if state.Action == "stop" {
+	case "stop":
 		inst.Status = "Stopped"
 	}
 	s.instances[name] = inst
