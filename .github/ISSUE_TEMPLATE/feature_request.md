@@ -1,21 +1,18 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
+name: Feature / Template Request
+about: Propor melhoria ou novo template de laboratório/oficina
 title: "[FEATURE]: "
-labels: enhancement
+labels: architecture
 assignees: ''
-
 ---
 
-Por favor, inclua um resumo das mudanças e o problema relacionado. Inclua também a motivação e o contexto relevantes. Liste quaisquer dependências necessárias para esta mudança.
+**Resumo da proposta**
+Descreva a funcionalidade ou template de oficina/CTF proposto.
 
-Corrige # (problema)
+**Alinhamento de Segurança**
+- [ ] Não exige `security.privileged=true`
+- [ ] Não expõe `/var/lib/incus/unix.socket`
+- [ ] Não contém segredos, chaves ou IPs internos (pertencem ao `infra-private`)
 
-**Descreva a funcionalidade que gostaria de implementar**
-Descrição clara da funcionalidade
-
-**Descreva alternativa que considerou**
-Descrição clara de qualquer solução alternativa que considerou
-
-**Contexto adicional**
-Adiciona qualquer contexto adicional aqui
+**Critérios de aceite (TDD / Validação)**
+Liste como a mudança será verificada.

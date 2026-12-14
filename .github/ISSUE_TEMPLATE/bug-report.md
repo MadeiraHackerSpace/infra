@@ -1,34 +1,22 @@
 ---
 name: Bug report
-about: Crie um relatório de problema
-title: "[BUG]:"
+about: Reportar um erro em playbooks Ansible, mhc-ctl ou documentação
+title: "[BUG]: "
 labels: bug
 assignees: ''
-
 ---
 
 **Descrição do problema**
-Adicione uma descrição clara do problema
-
+Descreva de forma clara o problema encontrado.
 
 **Como reproduzir**
-Passos para reproduzir o problema:
-1.  '...'
-2.  '....'
-3.  '....'
-4. Veja o erro
+1. ...
+2. ...
 
 **Comportamento esperado**
-Adicione uma descrição clara do que é esperado de ocorrer
+O que deveria acontecer.
 
-
-**Capturas de tela**
-Se aplicavél, adicione capturas de telas do problema relatado
-
-**Ambient:**
- - OS: [e.g. iOS]
- - Kubernetes [e.g. chrome, safari]
-
-
-**Contexto adicional**
-Adiciona qualquer contexto adicional aqui.
+**Ambiente**
+- Componente: [ ] `orchestrator/` (Go) · [ ] `ansible/` · [ ] `docs/`
+- OS / Versão Debian:
+- Versão Incus / Go:
