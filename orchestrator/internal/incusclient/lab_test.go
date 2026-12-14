@@ -67,9 +67,10 @@ func (m *mockClient) UpdateInstanceState(name string, state api.InstanceStatePut
 	if !ok {
 		return errors.New("not found")
 	}
-	if state.Action == "start" {
+	switch state.Action {
+	case "start":
 		inst.Status = "Running"
-	} else if state.Action == "stop" {
+	case "stop":
 		inst.Status = "Stopped"
 	}
 	m.instances[name] = inst
