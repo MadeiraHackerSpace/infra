@@ -6,8 +6,8 @@ Infraestrutura aberta, GitOps e orquestração segura de laboratórios efêmeros
 
 ## Mapa Interativo da Arquitetura (HTML5 + SVG + Canvas)
 
-> **Explore a arquitetura completa antes de ler uma linha de código:**
-> **[Abrir `docs/architecture/index.html`](docs/architecture/index.html)**
+> **Explore a arquitetura ao vivo no navegador (GitHub Pages):**
+> **[https://madeirahackerspace.github.io/infra/](https://madeirahackerspace.github.io/infra/)** · Código-fonte: [`docs/architecture/index.html`](docs/architecture/index.html)
 
 O diagrama interativo autocontido do projeto inclui:
 * **Topologia de Rede & Partículas SVG em Trânsito:** visualize os fluxos **Provisionar Lab**, **TTL Reaper (5m)** e **Bloqueio LAN Interna (`nftables`)** com controle de pausa acessível.
