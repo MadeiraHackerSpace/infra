@@ -514,10 +514,17 @@
         <div class="section-head">
           <div>
             <h2>3. Redução de Superfície de Ataque (DevSecOps)</h2>
-            <p>Impacto das camadas de proteção comparando acesso direto vs proxy <code>mhc-ctl</code>.</p>
+            <p>Impacto das camadas de proteção comparando acesso direto vs proxy <code>mhc-ctl</code> (<a href="../DEVSECOPS.md" style="color:var(--accent);">docs/DEVSECOPS.md</a>).</p>
           </div>
         </div>
         <canvas id="securityChart" width="520" height="290" aria-label="Gráfico de redução de risco DevSecOps"></canvas>
+        <div style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem;" aria-label="Gates obrigatórios de CI">
+          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ gitleaks</span>
+          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ go test -race</span>
+          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ gosec</span>
+          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ govulncheck</span>
+          <span style="font-size:0.78rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);">✓ ansible-lint</span>
+        </div>
       </div>
     </section>
 
