@@ -567,6 +567,7 @@
       <a href="#topologia">Topologia</a>
       <a href="#hypervisors">Métricas</a>
       <a href="#cli-sim">CLI &amp; TTL</a>
+      <a href="#contratos">Contratos</a>
       <a href="#gitops-adr">ADRs</a>
       <button id="toggleMotionBtn" type="button">Pausar Animações</button>
     </nav>
@@ -574,7 +575,7 @@
 
   <main>
     <section class="hero reveal in-view">
-      <span class="pill"><span class="live-dot"></span> Arquitetura Viva · Issue #1 &amp; #2 Concluídas</span>
+      <span class="pill"><span class="live-dot"></span> Arquitetura Viva · Issues #1, #2 &amp; #3 Concluídas</span>
       <h2>Orquestração Segura de Labs Efêmeros para Hackerspaces</h2>
       <p>
         Visão interativa da infraestrutura GitOps do Madeira Hacker Club: malha VPN self-hosted via
@@ -823,6 +824,33 @@
           <strong>Metadados Incus + TTL Reaper na v1</strong>
           <span style="font-size:0.83rem;color:var(--muted);">Zero dependência de PostgreSQL/SQLite externo.</span>
         </button>
+      </div>
+    </section>
+    <!-- 5. CONTRATOS & CLEAN ARCHITECTURE -->
+    <section id="contratos" class="card reveal">
+      <div class="section-head">
+        <div>
+          <h3>7. Clean Architecture, Contratos REST/CLI &amp; TDD (Issue #3)</h3>
+          <p>Fronteiras de dependência e contratos verificados em <a href="../CONTRACTS_AND_TDD.md" style="color:var(--accent);">docs/CONTRACTS_AND_TDD.md</a>.</p>
+        </div>
+      </div>
+      <div class="ttl-grid" style="margin-top:0;">
+        <div class="ttl-step">
+          <strong><code>cmd/mhc-ctl</code></strong>
+          <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Entrypoints <code>serve</code> e CLI <code>lab</code>.</p>
+        </div>
+        <div class="ttl-step">
+          <strong><code>internal/api</code></strong>
+          <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);"><code>GET/POST/DELETE /api/v1/labs</code> + auth Headscale.</p>
+        </div>
+        <div class="ttl-step">
+          <strong><code>internal/incusclient</code></strong>
+          <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);"><code>SafeManager</code> + porta <code>InstanceClient</code> (mock TDD).</p>
+        </div>
+        <div class="ttl-step">
+          <strong><code>internal/config</code></strong>
+          <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Allowlist, cota (2) e TTL (4h–24h).</p>
+        </div>
       </div>
     </section>
   </main>
