@@ -1,21 +1,9 @@
-# Sua primeira contribuição
+# Guia para sua Primeira Contribuição — MadeiraHackerSpace / infra
 
-- [Encontre algo para trabalhar]
-  - [Encontre um bom tópico]
-    - [Abribuição de tarefas no Github]
+Toda ajuda é bem-vinda! Antes de começar, leia o [CONTRIBUTING.md](CONTRIBUTING.md) e explore o [Mapa Interativo da Arquitetura](https://madeirahackerspace.github.io/infra/).
 
-## Encontre algo para trabalhar
+## Como encontrar uma tarefa
 
-O primeiro passo é encontrar uma tarefa para trabalhar, ajuda é sempre bem-vinda e nehuma contribuição é
-pequena demais.
-
-Aqui estão algumas coisas que pode fazer para iniciar:
-
-* Melhorar a documentação
-* Ajudar na triagem de tarefas a serem priorizadas
-
-Os pontos acima são sugestões, caso nenhuma delas o agrade, pode procurar por tarefas etiquetas como [good first issue](https://github.com/lhc/infra/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22)
-
-## Atribuição de tarefas no Github
-
-Uma vez que ache uma tarefa para trabalhar, atribua a tarefa ao seu usuário
+* Confira o roadmap público no [MHC Infra Roadmap](https://github.com/orgs/MadeiraHackerSpace/projects/1).
+* Procure Issues com a label [`good first issue`](https://github.com/MadeiraHackerSpace/infra/issues?q=is%3Aissue+state%3Aopen+label%3A%22good+first+issue%22).
+* Traga ideias de novos templates de oficinas/CTFs ou dúvidas em [Discussions](https://github.com/MadeiraHackerSpace/infra/discussions).
