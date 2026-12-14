@@ -785,11 +785,15 @@
         </div>
         <canvas id="securityChart" width="520" height="290" aria-label="Gráfico de redução de risco DevSecOps"></canvas>
         <div style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem;" aria-label="Gates obrigatórios de CI">
-          <span class="gate-pill">✓ gitleaks</span>
-          <span class="gate-pill">✓ go test -race</span>
-          <span class="gate-pill">✓ gosec</span>
+          <span class="gate-pill">✓ CodeQL</span>
+          <span class="gate-pill">✓ Semgrep CE</span>
+          <span class="gate-pill">✓ Trivy SARIF</span>
+          <span class="gate-pill">✓ Gitleaks</span>
+          <span class="gate-pill">✓ Dependabot</span>
           <span class="gate-pill">✓ govulncheck</span>
+          <span class="gate-pill">✓ go test -race</span>
           <span class="gate-pill">✓ ansible-lint</span>
+          <span class="gate-pill">✓ SemVer</span>
         </div>
       </div>
     </section>

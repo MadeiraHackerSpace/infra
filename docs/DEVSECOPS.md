@@ -40,14 +40,19 @@ Este documento especifica o modelo de ameaças, a matriz de permissões, os cont
 
 ---
 
-## 4. Gates Obrigatórios de CI/CD & Pre-commit
+## 4. Stack AppSec, SAST, SCA, Secrets e SemVer (CI/CD)
 
-Todo Pull Request em `MadeiraHackerSpace/infra` deverá passar pelos seguintes gates antes do merge:
+Todo Pull Request e push na `main` em `MadeiraHackerSpace/infra` passa pelos seguintes controles sem sobreposição nem infraestrutura dedicada extra:
 
-| Gate | Ferramenta | Escopo |
+| Camada | Ferramenta | Escopo / Saída |
 | :--- | :--- | :--- |
-| **Detecção de Segredos** | `gitleaks` | Todo o histórico e diff do PR |
-| **Testes & Race Detector** | `go test -v -race ./...` | `orchestrator/` (com mocks, sem daemon Incus) |
-| **Análise Estática Go** | `go vet ./...` + `gosec` | `orchestrator/` |
-| **Vulnerabilidades de Dependências** | `govulncheck ./...` | `orchestrator/go.mod` |
-| **Lint de Infraestrutura** | `ansible-lint` | `ansible/` |
+| **Secret Scanning** | GitHub Secret Scanning + Push Protection + **Gitleaks** | Histórico e diffs em PRs (`.github/workflows/ci-devsecops.yml`) |
+| **SAST Profundo** | **GitHub CodeQL** (`go`, `actions`) | Fluxo de dados e vulnerabilidades em Go/Workflows → GitHub Security (`.github/workflows/codeql.yml`) |
+| **SAST Rápido (Regras)** | **Semgrep Community Edition** (`p/golang`, `p/security-audit`) | Padrões de segurança em Go/HTTP → SARIF no GitHub Security |
+| **SCA & IaC Misconfig** | **Trivy** (`vuln,misconfig`) + **`govulncheck`** + **Dependabot** | Dependências `go.mod`, GitHub Actions e misconfigs Ansible → SARIF + PRs semanais |
+| **TDD & Lint** | `go test -v -race -cover ./...`, `go vet`, `ansible-lint` | Qualidade de código e playbooks |
+| **Versionamento** | **SemVer** (`vMAJOR.MINOR.PATCH`) | Tags imutáveis para releases do binário `mhc-ctl` |
+
+### Ferramentas Avaliadas e Não Adotadas na v1
+- **OWASP DefectDojo** e **OWASP Dependency-Track:** exigem servidores dedicados (bancos de dados + workers) com alto custo de manutenção para uma equipe voluntária. Na v1, o **GitHub Security Tab (SARIF)** já consolida os achados de CodeQL, Semgrep e Trivy, enquanto **Dependabot + `govulncheck` + Trivy** cobrem SCA sem servidor adicional.
+- **TruffleHog:** dispensado por redundância com **Gitleaks + GitHub Secret Scanning / Push Protection**.
