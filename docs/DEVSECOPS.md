@@ -37,6 +37,10 @@ Este documento especifica o modelo de ameaças, a matriz de permissões, os cont
    - Diretivas: `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes`, `MemoryDenyWriteExecute=yes`, `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`, `ReadWritePaths=/var/lib/incus`.
 3. **Host Debian (`01-bootstrap-debian.yml`):**
    - `PermitRootLogin no`, `PasswordAuthentication no`, `unattended-upgrades`, `fail2ban` e `nftables` ativo por padrão.
+   - **Prontidão Pós-Quântica (PQC):** KEX híbrido `mlkem768x25519-sha256` (fallback `sntrup761x25519-sha512@openssh.com`), chave de host `Ed25519` (`HostKey /etc/ssh/ssh_host_ed25519_key`) e autenticação de usuário restrita a `ssh-ed25519,sk-ssh-ed25519@openssh.com,rsa-sha2-512,rsa-sha2-256` (bloqueando `ssh-rsa` SHA-1 e ECDSA legado sem causar lockout de admins com chaves RSA-SHA2).
+4. **Transporte Headscale & TLS 1.3 (PQC — automação rastreada na Issue #10):**
+   - O transporte WireGuard/Noise (`Curve25519`) da malha **Headscale** é um risco monitorado até padronização PQC no protocolo; como mitigação em profundidade contra *harvest-now-decrypt-later*, o proxy reverso de borda (Caddy/Go 1.24+, Issue #10) deve terminar **TLS 1.3 com troca de chaves híbrida `X25519MLKEM768`** sobre a malha antes de encaminhar para `127.0.0.1:8090`.
+   - **Verificação operacional pós-deploy:** `openssl s_client -connect <host-headscale>:443 -tls1_3 -brief </dev/null` (confirmar `Protocol version: TLSv1.3` e grupo `X25519MLKEM768`).
 
 ---
 
