@@ -34,3 +34,5 @@ mhc_orch_listen_addr: "127.0.0.1:8090"
 mhc_ctl_version: "0.1.0"
 mhc_ctl_release_base_url: "https://github.com/MadeiraHackerSpace/infra/releases/download/v{{ mhc_ctl_version }}"
 mhc_ctl_binary_path: "/usr/local/bin/mhc-ctl"
+# Opcional: fixe os hashes SHA256 por arquitetura (amd64/arm64) para validação independente da release
+mhc_ctl_checksums: {}

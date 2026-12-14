@@ -22,31 +22,38 @@
         append: true
         create_home: false
 
-    - name: Baixar manifesto SHA256SUMS da release SemVer do mhc-ctl
+    - name: Baixar manifesto SHA256SUMS da release SemVer do mhc-ctl quando não pinado
       ansible.builtin.get_url:
         url: "{{ mhc_ctl_release_base_url }}/SHA256SUMS"
         dest: "/tmp/mhc-ctl-v{{ mhc_ctl_version }}-SHA256SUMS"
         mode: "0644"
         force: true
+      when: mhc_ctl_checksums[mhc_go_arch] is not defined
+      check_mode: false
 
-    - name: Extrair checksum SHA256 esperado para o binário da arquitetura
+    - name: Extrair checksum SHA256 esperado do manifesto da release
       ansible.builtin.command:
         cmd: "awk '$2 == \"mhc-ctl-linux-{{ mhc_go_arch }}\" { print $1 }' /tmp/mhc-ctl-v{{ mhc_ctl_version }}-SHA256SUMS"
-      register: mhc_ctl_sha256
+      register: mhc_ctl_manifest_sha256
+      when: mhc_ctl_checksums[mhc_go_arch] is not defined
       changed_when: false
       check_mode: false
 
-    - name: Garantir que o checksum SHA256 foi encontrado no manifesto
+    - name: Definir checksum SHA256 efetivo (pinado em GitOps ou manifesto da release)
+      ansible.builtin.set_fact:
+        mhc_ctl_effective_sha256: "{{ mhc_ctl_checksums[mhc_go_arch] | default(mhc_ctl_manifest_sha256.stdout | default('') | trim) }}"
+
+    - name: Garantir que o checksum SHA256 efetivo é válido
       ansible.builtin.assert:
         that:
-          - mhc_ctl_sha256.stdout | trim | length == 64
+          - mhc_ctl_effective_sha256 | length == 64
         fail_msg: "Checksum SHA256 não encontrado para mhc-ctl-linux-{{ mhc_go_arch }} na release v{{ mhc_ctl_version }}"
 
     - name: Instalar binário versionado mhc-ctl verificado por SHA256 (com backup para rollback)
       ansible.builtin.get_url:
         url: "{{ mhc_ctl_release_base_url }}/mhc-ctl-linux-{{ mhc_go_arch }}"
         dest: "{{ mhc_ctl_binary_path }}"
-        checksum: "sha256:{{ mhc_ctl_sha256.stdout | trim }}"
+        checksum: "sha256:{{ mhc_ctl_effective_sha256 }}"
         owner: root
         group: root
         mode: "0755"
@@ -60,6 +67,18 @@
         owner: root
         group: root
         mode: "0644"
+      notify:
+        - Systemd daemon-reload
+        - Reiniciar mhc-orchestrator
+
+    - name: Garantir ExecStart e User alinhados às variáveis Ansible na unit systemd
+      ansible.builtin.lineinfile:
+        path: /etc/systemd/system/mhc-orchestrator.service
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      loop:
+        - { regexp: "^ExecStart=", line: "ExecStart={{ mhc_ctl_binary_path }} serve" }
+        - { regexp: "^User=", line: "User={{ mhc_orch_user }}" }
       notify:
         - Systemd daemon-reload
         - Reiniciar mhc-orchestrator
