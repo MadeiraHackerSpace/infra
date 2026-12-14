@@ -36,3 +36,13 @@ mhc_ctl_release_base_url: "https://github.com/MadeiraHackerSpace/infra/releases/
 mhc_ctl_binary_path: "/usr/local/bin/mhc-ctl"
 # Opcional: fixe os hashes SHA256 por arquitetura (amd64/arm64) para validação independente da release
 mhc_ctl_checksums: {}
+
+# Proxy reverso Caddy na malha Headscale (04-setup-headscale-proxy.yml)
+# Se mhc_proxy_bind_ip ficar vazio, o playbook detecta automaticamente o IP IPv4 da malha Headscale (tailscale ip -4).
+mhc_proxy_domain: "labs.mhc.internal"
+mhc_proxy_bind_ip: ""
+mhc_proxy_tls_mode: "internal"
+mhc_proxy_auth_host: "127.0.0.1"
+mhc_proxy_auth_port: 8091
+mhc_proxy_auth_backend: "{{ mhc_proxy_auth_host }}:{{ mhc_proxy_auth_port }}"
+mhc_caddy_gpg_sha256: "783dfee04b19e851a928cd87b34710213ebbe7628f98d9f34595ab83be578c00"
