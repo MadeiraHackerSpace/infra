@@ -3,6 +3,13 @@
   hosts: all
   become: true
 
+  vars:
+    mhc_ssh_preferred_kex:
+      - mlkem768x25519-sha256
+      - sntrup761x25519-sha512@openssh.com
+      - curve25519-sha256
+      - curve25519-sha256@libssh.org
+
   tasks:
     - name: Atualizar cache apt e instalar pacotes essenciais
       ansible.builtin.apt:
@@ -28,6 +35,35 @@
         - { regexp: "^#?PasswordAuthentication", line: "PasswordAuthentication no" }
       notify: Reiniciar sshd
 
+    - name: Consultar algoritmos KEX suportados pelo OpenSSH instalado
+      ansible.builtin.command:
+        cmd: ssh -Q kex
+      register: ssh_supported_kex
+      changed_when: false
+
+    - name: Definir lista ordenada de KEX pós-quânticos e modernos suportados pelo host
+      ansible.builtin.set_fact:
+        mhc_ssh_effective_kex: "{{ mhc_ssh_preferred_kex | select('in', ssh_supported_kex.stdout_lines) | list }}"
+
+    - name: Garantir diretório de configuração drop-in do sshd
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d
+        state: directory
+        mode: "0755"
+
+    - name: Configurar preferência explícita por KEX híbrido pós-quântico no sshd
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-mhc-pqc-kex.conf
+        mode: "0600"
+        content: |
+          # Gerenciado pelo Ansible (MadeiraHackerSpace/infra)
+          # Prioriza ML-KEM-768 híbrido (OpenSSH 9.9+/10.0+) e sntrup761 (OpenSSH 9.0+)
+          KexAlgorithms {{ mhc_ssh_effective_kex | join(',') }}
+      when: mhc_ssh_effective_kex | length > 0
+      notify:
+        - Validar configuração completa do sshd
+        - Reiniciar sshd
+
     - name: Garantir que nftables esteja habilitado e ativo
       ansible.builtin.systemd:
         name: nftables
@@ -35,6 +71,11 @@
         state: started
 
   handlers:
+    - name: Validar configuração completa do sshd
+      ansible.builtin.command:
+        cmd: sshd -t
+      changed_when: false
+
     - name: Reiniciar sshd
       ansible.builtin.systemd:
         name: ssh
