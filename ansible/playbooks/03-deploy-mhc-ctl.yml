@@ -3,7 +3,16 @@
   hosts: nodes_lab
   become: true
 
+  vars:
+    mhc_arch_map:
+      x86_64: amd64
+      aarch64: arm64
+
   tasks:
+    - name: Definir arquitetura Go correspondente ao host
+      ansible.builtin.set_fact:
+        mhc_go_arch: "{{ mhc_arch_map[ansible_architecture] | default(ansible_architecture) }}"
+
     - name: Criar usuário de sistema dedicado mhc-orch no grupo incus-admin
       ansible.builtin.user:
         name: "{{ mhc_orch_user }}"
@@ -13,10 +22,43 @@
         append: true
         create_home: false
 
+    - name: Baixar manifesto SHA256SUMS da release SemVer do mhc-ctl
+      ansible.builtin.get_url:
+        url: "{{ mhc_ctl_release_base_url }}/SHA256SUMS"
+        dest: "/tmp/mhc-ctl-v{{ mhc_ctl_version }}-SHA256SUMS"
+        mode: "0644"
+        force: true
+
+    - name: Extrair checksum SHA256 esperado para o binário da arquitetura
+      ansible.builtin.command:
+        cmd: "awk '$2 == \"mhc-ctl-linux-{{ mhc_go_arch }}\" { print $1 }' /tmp/mhc-ctl-v{{ mhc_ctl_version }}-SHA256SUMS"
+      register: mhc_ctl_sha256
+      changed_when: false
+      check_mode: false
+
+    - name: Garantir que o checksum SHA256 foi encontrado no manifesto
+      ansible.builtin.assert:
+        that:
+          - mhc_ctl_sha256.stdout | trim | length == 64
+        fail_msg: "Checksum SHA256 não encontrado para mhc-ctl-linux-{{ mhc_go_arch }} na release v{{ mhc_ctl_version }}"
+
+    - name: Instalar binário versionado mhc-ctl verificado por SHA256 (com backup para rollback)
+      ansible.builtin.get_url:
+        url: "{{ mhc_ctl_release_base_url }}/mhc-ctl-linux-{{ mhc_go_arch }}"
+        dest: "{{ mhc_ctl_binary_path }}"
+        checksum: "sha256:{{ mhc_ctl_sha256.stdout | trim }}"
+        owner: root
+        group: root
+        mode: "0755"
+        backup: true
+      notify: Reiniciar mhc-orchestrator
+
     - name: Instalar unit systemd hardened para mhc-orchestrator
       ansible.builtin.copy:
         src: ../../orchestrator/deploy/mhc-orchestrator.service
         dest: /etc/systemd/system/mhc-orchestrator.service
+        owner: root
+        group: root
         mode: "0644"
       notify:
         - Systemd daemon-reload
@@ -27,6 +69,20 @@
         name: mhc-orchestrator
         enabled: true
         state: started
+
+    - name: Aplicar handlers pendentes antes do healthcheck
+      ansible.builtin.meta: flush_handlers
+
+    - name: Validar healthcheck HTTP pós-deploy do mhc-orchestrator
+      ansible.builtin.uri:
+        url: "http://{{ mhc_orch_listen_addr }}/health"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: mhc_health
+      retries: 5
+      delay: 2
+      until: mhc_health.status == 200
 
   handlers:
     - name: Systemd daemon-reload

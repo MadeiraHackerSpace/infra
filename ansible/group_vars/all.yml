@@ -29,3 +29,8 @@ incus_headscale_iface: "tailscale0"
 
 mhc_orch_user: "mhc-orch"
 mhc_orch_listen_addr: "127.0.0.1:8090"
+
+# Release SemVer do binário mhc-ctl consumida pelo playbook 03-deploy-mhc-ctl.yml
+mhc_ctl_version: "0.1.0"
+mhc_ctl_release_base_url: "https://github.com/MadeiraHackerSpace/infra/releases/download/v{{ mhc_ctl_version }}"
+mhc_ctl_binary_path: "/usr/local/bin/mhc-ctl"
